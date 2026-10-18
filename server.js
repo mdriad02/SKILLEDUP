@@ -17,6 +17,26 @@ app.use(express.json({ limit: '2mb' }));
 if (!remote.ENABLED) app.use('/uploads', express.static(require('./lib/paths').UPLOAD_DIR, { maxAge: '1d' }));
 app.use(express.static(path.join(__dirname, 'public'), { maxAge: '1h' }));
 
+// Setup check: which settings are present (never their values) and whether content loads.
+app.get('/healthz', async (req, res) => {
+  const report = {
+    host: process.env.VERCEL ? 'vercel' : 'server',
+    storage: remote.ENABLED ? 'supabase' : 'local files',
+    env: {
+      SUPABASE_URL: Boolean(process.env.SUPABASE_URL),
+      SUPABASE_SERVICE_ROLE_KEY: Boolean(process.env.SUPABASE_SERVICE_ROLE_KEY),
+      ADMIN_PASSWORD: Boolean(process.env.ADMIN_PASSWORD),
+    },
+  };
+  try {
+    if (process.env.VERCEL && !remote.ENABLED) throw new Error('SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY must be set in Vercel (then redeploy).');
+    const data = await db.ready({ fresh: true });
+    res.json({ ok: true, ...report, courses: data.courses.length });
+  } catch (err) {
+    res.status(500).json({ ok: false, ...report, error: err.message });
+  }
+});
+
 // Load content for this request (admin always gets the latest copy), and make sure any
 // pending writes are saved before we respond — serverless functions may stop right after.
 app.use((req, res, next) => {
