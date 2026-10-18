@@ -7,7 +7,7 @@ const db = require('../lib/db');
 const auth = require('../lib/auth');
 
 const router = express.Router();
-const UPLOAD_DIR = path.join(__dirname, '..', 'public', 'uploads');
+const { UPLOAD_DIR } = require('../lib/paths');
 
 const upload = multer({
   storage: multer.diskStorage({

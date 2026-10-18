@@ -5,8 +5,9 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 
-const DB_PATH = path.join(__dirname, 'db.json');
-const CRED_PATH = path.join(__dirname, 'initial-admin.txt');
+const { DATA_DIR } = require('../lib/paths');
+const DB_PATH = path.join(DATA_DIR, 'db.json');
+const CRED_PATH = path.join(DATA_DIR, 'initial-admin.txt');
 
 const u = (lines) => lines.trim().split('\n').map((l) => {
   const [code, title, type = 'Core'] = l.split('|').map((s) => s.trim());

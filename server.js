@@ -8,10 +8,12 @@ const PORT = process.env.PORT || 3000;
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
 app.disable('x-powered-by');
+app.set('trust proxy', 1); // behind Render's proxy: real client IPs for login throttling
 app.locals.icon = require('./lib/icons');
 app.locals.areaName = (key) => (db.load().areas.find((a) => a.key === key) || {}).name || key;
 app.use(express.urlencoded({ extended: true, limit: '2mb' }));
 app.use(express.json({ limit: '2mb' }));
+app.use('/uploads', express.static(require('./lib/paths').UPLOAD_DIR, { maxAge: '1d' }));
 app.use(express.static(path.join(__dirname, 'public'), { maxAge: '1h' }));
 
 // Shared view locals for every request

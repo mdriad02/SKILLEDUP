@@ -1,0 +1,27 @@
+# Render Blueprint: https://render.com/docs/blueprint-spec
+# One Node web service with a persistent disk for the database and uploads.
+services:
+  - type: web
+    name: skilledup
+    runtime: node
+    plan: starter # persistent disks need a paid instance type
+    region: singapore # closest Render region to Melbourne
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "20"
+      - key: DATA_DIR
+        value: /var/data
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: ADMIN_PASSWORD # first admin password, used only when the disk is empty
+        sync: false
+    disk:
+      name: skilledup-data
+      mountPath: /var/data
+      sizeGB: 1

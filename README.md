@@ -40,10 +40,24 @@ To set the first admin password yourself, start with `ADMIN_PASSWORD=... npm sta
 
 ## Deploying
 
-The app runs on any Node host (a VPS, Render, Railway, Azure App Service and so on) that has a **persistent disk** for `data/` and `public/uploads/`. Set these environment variables:
+### Render (recommended — `render.yaml` included)
 
-- `NODE_ENV=production` (enables secure cookies; serve the site over HTTPS)
+1. In the Render dashboard choose **New → Blueprint** and connect this GitHub repository.
+2. Render reads `render.yaml` and creates a **Starter** web service in Singapore with a 1 GB persistent disk mounted at `/var/data`. Persistent disks require a paid instance.
+3. When asked, enter an `ADMIN_PASSWORD`. It is used only on the first start, while the disk is empty. You'll be asked to change it at first sign-in.
+4. Once the deploy finishes, open `https://<your-service>.onrender.com/admin` and sign in as `admin`.
+5. Optional: add `skilledup.edu.au` under **Settings → Custom Domains** and update DNS as Render instructs.
+
+Every push to `main` redeploys automatically. Your content stays on the disk.
+
+### Any other Node host
+
+Run `npm ci && npm start` with these environment variables:
+
+- `DATA_DIR=/path/on/persistent/disk` holds the database, session secret and uploads
+- `NODE_ENV=production` enables secure cookies, so serve the site over HTTPS
 - `SESSION_SECRET=<long random string>`
+- `ADMIN_PASSWORD=<first admin password>`
 - `PORT` if your host requires it
 
-Back up `data/db.json` and `public/uploads/` regularly. Together they hold all of the site's content.
+Back up the `DATA_DIR` folder regularly. It holds all of the site's content. On Render, disk snapshots are taken daily.
