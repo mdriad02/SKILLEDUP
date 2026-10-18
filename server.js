@@ -1,6 +1,7 @@
 const express = require('express');
 const path = require('path');
 const db = require('./lib/db');
+const remote = require('./lib/remote');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -8,24 +9,30 @@ const PORT = process.env.PORT || 3000;
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
 app.disable('x-powered-by');
-app.set('trust proxy', 1); // behind Render's proxy: real client IPs for login throttling
+app.set('trust proxy', 1); // behind a hosting proxy: real client IPs for login throttling
 app.locals.icon = require('./lib/icons');
 app.locals.areaName = (key) => (db.load().areas.find((a) => a.key === key) || {}).name || key;
 app.use(express.urlencoded({ extended: true, limit: '2mb' }));
 app.use(express.json({ limit: '2mb' }));
-app.use('/uploads', express.static(require('./lib/paths').UPLOAD_DIR, { maxAge: '1d' }));
+if (!remote.ENABLED) app.use('/uploads', express.static(require('./lib/paths').UPLOAD_DIR, { maxAge: '1d' }));
 app.use(express.static(path.join(__dirname, 'public'), { maxAge: '1h' }));
 
-// Shared view locals for every request
+// Load content for this request (admin always gets the latest copy), and make sure any
+// pending writes are saved before we respond — serverless functions may stop right after.
 app.use((req, res, next) => {
-  const data = db.load();
-  res.locals.site = data.settings;
-  res.locals.areas = data.areas;
-  res.locals.navPages = data.pages.filter((p) => p.published);
-  res.locals.navCourses = data.courses.filter((c) => c.published);
-  res.locals.path = req.path;
-  res.locals.flash = req.query.msg || '';
-  next();
+  for (const method of ['redirect', 'render']) {
+    const original = res[method].bind(res);
+    res[method] = (...args) => db.flush().then(() => original(...args), next);
+  }
+  db.ready({ fresh: req.path.startsWith('/admin') }).then((data) => {
+    res.locals.site = data.settings;
+    res.locals.areas = data.areas;
+    res.locals.navPages = data.pages.filter((p) => p.published);
+    res.locals.navCourses = data.courses.filter((c) => c.published);
+    res.locals.path = req.path;
+    res.locals.flash = req.query.msg || '';
+    next();
+  }, next);
 });
 
 app.use('/', require('./routes/site'));
@@ -34,8 +41,14 @@ app.use('/admin', require('./routes/admin'));
 app.use((req, res) => res.status(404).render('404', { title: 'Page not found' }));
 app.use((err, req, res, next) => {
   console.error(err);
-  res.status(500).send('Something went wrong. Please try again.');
+  if (res.headersSent) return;
+  res.status(500).type('text').send('Something went wrong. Please try again.');
 });
 
-db.load();
-app.listen(PORT, () => console.log(`Skilled Up running at http://localhost:${PORT}  (admin: /admin)`));
+module.exports = app;
+
+// Run a server when started directly (npm start). On Vercel, api/index.js imports the app instead.
+if (require.main === module) {
+  app.listen(PORT, () => console.log(`Skilled Up running at http://localhost:${PORT}  (admin: /admin)` +
+    (remote.ENABLED ? '  [content: Supabase]' : '  [content: local files]')));
+}

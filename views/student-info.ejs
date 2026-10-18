@@ -20,7 +20,7 @@
       <% Object.entries(groups).forEach(([cat, docs]) => { %>
       <div class="doc-group">
         <h2><%= cat %></h2>
-        <% docs.forEach(d => { const isFile = d.url.startsWith('/uploads/'); %>
+        <% docs.forEach(d => { const isFile = d.url.includes('/uploads/'); %>
         <a class="doc" href="<%= d.url %>" <%= isFile ? '' : 'target=_blank rel=noopener' %>>
           <%- icon(isFile ? 'file' : 'link') %><span><%= d.title %></span><%- icon(isFile ? 'download' : 'external') %>
         </a>

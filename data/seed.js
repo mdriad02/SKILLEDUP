@@ -1,13 +1,8 @@
-// Creates data/db.json with starter content. Run `npm run reset-data` to rebuild from scratch.
+// Starter content. Locally this creates data/db.json (`npm run reset-data` rebuilds it); on Supabase it seeds the first row.
 // Course facts (codes, durations, fees, units) come from the current skilledup.edu.au site;
 // all descriptive copy is newly written and should be reviewed by Skilled Up staff in the admin panel.
-const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
-
-const { DATA_DIR } = require('../lib/paths');
-const DB_PATH = path.join(DATA_DIR, 'db.json');
-const CRED_PATH = path.join(DATA_DIR, 'initial-admin.txt');
 
 const u = (lines) => lines.trim().split('\n').map((l) => {
   const [code, title, type = 'Core'] = l.split('|').map((s) => s.trim());
@@ -371,16 +366,13 @@ const settings = {
   contacts, campuses,
 };
 
-function seed({ force = false } = {}) {
-  if (fs.existsSync(DB_PATH) && !force) return;
+// Builds a fresh content object. Used for the local JSON file and for Supabase.
+function build(password) {
   const now = new Date().toISOString();
   const rid = () => crypto.randomBytes(6).toString('hex');
   const slug = (c) => `${c.code}-${c.title}`.toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-
   const { hashPassword } = require('../lib/auth');
-  const password = process.env.ADMIN_PASSWORD || crypto.randomBytes(9).toString('base64url');
-
-  const db = {
+  return {
     settings,
     areas,
     courses: courses.map((c) => ({ id: rid(), slug: slug(c), published: true, image: '', options: [], cricos: '', createdAt: now, ...c })),
@@ -390,14 +382,27 @@ function seed({ force = false } = {}) {
     enquiries: [],
     users: [{ id: rid(), username: 'admin', name: 'Administrator', passwordHash: hashPassword(password), mustChangePassword: true, createdAt: now }],
   };
-  fs.writeFileSync(DB_PATH, JSON.stringify(db, null, 2));
+}
+
+// Local mode: write data/db.json (and the generated admin password if none was given).
+function seed({ force = false } = {}) {
+  const fs = require('fs');
+  const { DATA_DIR } = require('../lib/paths');
+  const DB_PATH = path.join(DATA_DIR, 'db.json');
+  const CRED_PATH = path.join(DATA_DIR, 'initial-admin.txt');
+  if (fs.existsSync(DB_PATH) && !force) return;
+  const password = process.env.ADMIN_PASSWORD || crypto.randomBytes(9).toString('base64url');
+  fs.writeFileSync(DB_PATH, JSON.stringify(build(password), null, 2));
   if (!process.env.ADMIN_PASSWORD) {
-    fs.writeFileSync(CRED_PATH, `Initial admin login (change it after first sign-in, then delete this file)\nusername: admin\npassword: ${password}\n`);
+    fs.writeFileSync(CRED_PATH, `Initial admin login (change it after first sign-in, then delete this file)
+username: admin
+password: ${password}
+`);
     console.log(`[seed] Created data/db.json. Initial admin credentials written to ${CRED_PATH}`);
   } else {
     console.log('[seed] Created data/db.json with admin password from ADMIN_PASSWORD.');
   }
 }
 
-module.exports = { seed };
+module.exports = { seed, build };
 if (require.main === module) seed({ force: process.argv.includes('--force') });

@@ -6,3 +6,5 @@ public/uploads/*
 data/.session-secret
 data/db.json.tmp
 .claude/
+.vercel/
+.env*

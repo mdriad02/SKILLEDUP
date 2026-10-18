@@ -1,35 +1,37 @@
 const express = require('express');
-const path = require('path');
-const fs = require('fs');
-const crypto = require('crypto');
 const multer = require('multer');
 const db = require('../lib/db');
 const auth = require('../lib/auth');
+const uploads = require('../lib/uploads');
+const remote = require('../lib/remote');
 
 const router = express.Router();
-const { UPLOAD_DIR } = require('../lib/paths');
 
-const upload = multer({
-  storage: multer.diskStorage({
-    destination: UPLOAD_DIR,
-    filename: (req, file, cb) => {
-      const ext = path.extname(file.originalname).toLowerCase().replace(/[^.a-z0-9]/g, '');
-      cb(null, `${Date.now()}-${crypto.randomBytes(4).toString('hex')}${ext}`);
-    },
-  }),
-  limits: { fileSize: 15 * 1024 * 1024 },
+// Vercel caps request bodies at 4.5 MB, so serverless uploads are limited to 4 MB.
+const MAX_MB = remote.ENABLED ? 4 : 15;
+const multerUpload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: MAX_MB * 1024 * 1024 },
   fileFilter: (req, file, cb) => {
     const ok = /\.(png|jpe?g|webp|gif|svg|pdf|docx?|xlsx?|pptx?)$/i.test(file.originalname);
     cb(ok ? null : new Error('Unsupported file type'), ok);
   },
 });
+// Parse multipart fields, then store each file (local folder or Supabase) and record its URL.
+const upload = {
+  fields: (spec) => [multerUpload.fields(spec), (req, res, next) => {
+    const files = Object.values(req.files || {}).flat();
+    Promise.all(files.map(async (f) => { f.url = await uploads.save(f); })).then(() => next(), next);
+  }],
+};
+const wrap = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
 
 // ---------- helpers ----------
 const lines = (s) => String(s || '').split('\n').map((l) => l.trim()).filter(Boolean);
 const bool = (v) => v === 'on' || v === 'true' || v === '1';
 const uploaded = (req, field) => {
   const f = (req.files || {})[field];
-  return f && f[0] ? `/uploads/${f[0].filename}` : null;
+  return f && f[0] ? f[0].url : null;
 };
 const back = (res, to, msg) => res.redirect(`${to}${to.includes('?') ? '&' : '?'}msg=${encodeURIComponent(msg)}`);
 
@@ -262,19 +264,14 @@ router.post('/settings', upload.fields([{ name: 'logo', maxCount: 1 }, { name: '
 });
 
 // ---------- media ----------
-router.get('/media', (req, res) => {
-  const files = fs.readdirSync(UPLOAD_DIR).filter((f) => !f.startsWith('.'))
-    .map((f) => ({ name: f, url: `/uploads/${f}`, size: fs.statSync(path.join(UPLOAD_DIR, f)).size, image: /\.(png|jpe?g|webp|gif|svg)$/i.test(f) }))
-    .sort((a, b) => b.name.localeCompare(a.name));
-  res.render('admin/media', { title: 'Media library', files });
-});
+router.get('/media', wrap(async (req, res) => {
+  res.render('admin/media', { title: 'Media library', files: await uploads.list(), maxMb: MAX_MB });
+}));
 router.post('/media', upload.fields([{ name: 'file', maxCount: 10 }]), (req, res) => back(res, '/admin/media', 'Upload complete.'));
-router.post('/media/:name/delete', (req, res) => {
-  const name = path.basename(req.params.name);
-  const p = path.join(UPLOAD_DIR, name);
-  if (fs.existsSync(p)) fs.unlinkSync(p);
+router.post('/media/:name/delete', wrap(async (req, res) => {
+  await uploads.remove(req.params.name);
   back(res, '/admin/media', 'File deleted.');
-});
+}));
 
 // ---------- account & users ----------
 router.get('/account', (req, res) => res.render('admin/account', { title: 'Account & users', users: db.list('users') }));
@@ -304,7 +301,7 @@ router.post('/account/users/:id/delete', (req, res) => {
 
 // Upload errors (bad type / too large) surface as a friendly message
 router.use((err, req, res, next) => {
-  if (err instanceof multer.MulterError || /Unsupported file type/.test(err.message)) {
+  if (err instanceof multer.MulterError || /Unsupported file type|Upload failed/.test(err.message)) {
     return back(res, req.get('referer') ? new URL(req.get('referer')).pathname : '/admin', `Upload failed: ${err.message}`);
   }
   next(err);
