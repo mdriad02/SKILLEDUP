@@ -19,3 +19,6 @@ revoke all on table public.site_content from anon, authenticated;
 insert into storage.buckets (id, name, public, file_size_limit)
 values ('uploads', 'uploads', true, 5242880)
 on conflict (id) do update set public = true, file_size_limit = 5242880;
+
+-- 3. Make the new table visible to the API straight away.
+notify pgrst, 'reload schema';
