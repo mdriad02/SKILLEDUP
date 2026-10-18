@@ -8,18 +8,26 @@
   window.addEventListener('scroll', onScroll, { passive: true });
   onScroll();
 
-  // Mobile menu
+  // Mobile menu drawer
+  const menu = document.getElementById('menu');
+  const setMenu = (open) => {
+    body.classList.toggle('menu-open', open);
+    if (burger) burger.setAttribute('aria-expanded', open);
+    // Focus after the drawer has become visible (hidden elements can't take focus)
+    if (open) { const c = document.getElementById('menuClose'); if (c) requestAnimationFrame(() => c.focus()); } else if (burger && menu && menu.contains(document.activeElement)) burger.focus();
+  };
   if (burger) {
-    burger.addEventListener('click', () => {
-      const open = body.classList.toggle('menu-open');
-      burger.setAttribute('aria-expanded', open);
-    });
+    burger.addEventListener('click', (e) => { e.stopPropagation(); setMenu(!body.classList.contains('menu-open')); });
+    const closeBtn = document.getElementById('menuClose');
+    if (closeBtn) closeBtn.addEventListener('click', () => setMenu(false));
+    // Tap outside the drawer (on the dimmed page) closes it
     document.addEventListener('click', (e) => {
-      if (body.classList.contains('menu-open') && !e.target.closest('#menu') && !e.target.closest('#burger')) {
-        body.classList.remove('menu-open');
-        burger.setAttribute('aria-expanded', 'false');
-      }
+      if (body.classList.contains('menu-open') && !e.target.closest('#menu') && !e.target.closest('#burger')) setMenu(false);
     });
+    // Following a link inside the drawer closes it
+    if (menu) menu.addEventListener('click', (e) => { if (e.target.closest('a')) setMenu(false); });
+    // Leaving phone width with the drawer open shouldn't leave the page locked
+    window.matchMedia('(min-width: 961px)').addEventListener('change', (m) => { if (m.matches) setMenu(false); });
   }
 
   // Dropdowns: click toggles (needed for touch + mobile drawer)
@@ -36,7 +44,7 @@
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
     document.querySelectorAll('.dd.open').forEach((d) => d.classList.remove('open'));
-    body.classList.remove('menu-open');
+    if (body.classList.contains('menu-open')) setMenu(false);
   });
 
   // Unit filter on course pages

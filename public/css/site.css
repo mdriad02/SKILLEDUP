@@ -29,7 +29,7 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
-body { margin: 0; font-family: var(--font); color: var(--ink); background: var(--bg); line-height: 1.6; font-size: 16px; -webkit-font-smoothing: antialiased; }
+body { margin: 0; overflow-x: clip; font-family: var(--font); color: var(--ink); background: var(--bg); line-height: 1.6; font-size: 16px; -webkit-font-smoothing: antialiased; }
 img { max-width: 100%; display: block; }
 a { color: var(--blue); text-decoration: none; }
 a:hover { color: var(--orange-600); }
@@ -100,7 +100,7 @@ p { margin: 0 0 1em; }
 .nav-cta { display: flex; align-items: center; gap: 10px; }
 .burger { display: none; background: none; border: 1px solid var(--line); border-radius: 12px; width: 44px; height: 44px; cursor: pointer; color: var(--navy); place-items: center; }
 .burger .ic { width: 22px; height: 22px; }
-.menu-mobile-extra { display: none; }
+.menu-mobile-extra, .menu-head { display: none; }
 
 /* Hero */
 .hero { position: relative; overflow: hidden; color: #fff; background:
@@ -401,9 +401,16 @@ p { margin: 0 0 1em; }
 @media (max-width: 960px) {
   .topbar-l a:last-child { display: none; }
   .burger { display: grid; }
-  .menu { position: fixed; inset: 0 0 0 auto; width: min(360px, 88vw); background: #fff; flex-direction: column; align-items: stretch; gap: 0; padding: 88px 16px 24px; box-shadow: var(--shadow-lg); transform: translateX(100%); transition: transform .25s; overflow-y: auto; z-index: 60; margin: 0; }
-  body.menu-open .menu { transform: none; }
-  body.menu-open::after { content: ''; position: fixed; inset: 0; background: rgba(10,37,64,.4); z-index: 55; }
+  /* backdrop-filter would make the header the containing block for the fixed drawer, trapping it */
+  .nav { backdrop-filter: none; -webkit-backdrop-filter: none; background: #fff; }
+  body.menu-open { overflow: hidden; }
+  body.menu-open .nav { z-index: 80; }
+  .menu { position: fixed; top: 0; right: 0; bottom: 0; left: auto; width: min(360px, 88vw); height: 100vh; height: 100dvh; background: #fff; flex-direction: column; align-items: stretch; gap: 0; padding: 0 16px 24px; box-shadow: var(--shadow-lg); transform: translateX(100%); visibility: hidden; transition: transform .25s, visibility .25s; overflow-y: auto; overscroll-behavior: contain; z-index: 90; margin: 0; }
+  body.menu-open .menu { transform: none; visibility: visible; }
+  body.menu-open::after { content: ''; position: fixed; inset: 0; background: rgba(10,37,64,.45); z-index: 75; }
+  .menu-head { display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 1; background: #fff; height: 64px; margin: 0 -16px 8px; padding: 0 16px; border-bottom: 1px solid var(--line); font-weight: 800; color: var(--navy); }
+  .menu-close { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--line); background: #fff; color: var(--navy); cursor: pointer; }
+  .menu-close .ic { width: 22px; height: 22px; }
   .menu > a, .dd-btn { width: 100%; justify-content: space-between; padding: 14px 12px; border-radius: 10px; font-size: 1rem; }
   .dd-panel, .dd-panel.mega { position: static; opacity: 1; visibility: visible; transform: none !important; box-shadow: none; border: 0; padding: 0 0 8px 8px; width: auto; display: none; min-width: 0; }
   .dd.open .dd-panel { display: block; }
@@ -411,6 +418,7 @@ p { margin: 0 0 1em; }
   .dd.open .dd-btn .ic { transform: rotate(180deg); }
   .menu-mobile-extra { display: grid; gap: 4px; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); }
   .menu-mobile-extra a { display: flex; gap: 8px; align-items: center; padding: 10px 12px; color: var(--navy); font-weight: 600; }
+  .menu-mobile-extra a.btn { color: #fff; justify-content: center; margin-top: 10px; padding: .85em; }
   .nav-cta { margin-left: auto; position: relative; z-index: 70; }
   .cgrid, .reviews { grid-template-columns: 1fr 1fr; }
   .split, .duo, .page-layout, .contact-grid { grid-template-columns: 1fr; }

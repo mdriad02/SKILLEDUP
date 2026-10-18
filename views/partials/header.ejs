@@ -19,6 +19,7 @@
       <span class="badge-mini">CRICOS <%= site.cricosCode %></span>
       <% if (site.moodleUrl) { %><a href="<%= site.moodleUrl %>" target="_blank" rel="noopener"><%- icon('laptop') %>eStudy Lounge</a><% } %>
       <% if (site.portalUrl) { %><a href="<%= site.portalUrl %>" target="_blank" rel="noopener"><%- icon('login') %>Learner Portal</a><% } %>
+      <a href="/admin/login"><%- icon('shield') %>Staff login</a>
     </div>
   </div>
 </div>
@@ -30,6 +31,10 @@
       <% } %>
     </a>
     <nav class="menu" id="menu" aria-label="Main">
+      <div class="menu-head">
+        <span>Menu</span>
+        <button class="menu-close" id="menuClose" type="button" aria-label="Close menu"><%- icon('close') %></button>
+      </div>
       <a href="/" class="<%= path === '/' ? 'active' : '' %>">Home</a>
       <div class="dd">
         <button class="dd-btn <%= is('/courses') ? 'active' : '' %>" aria-expanded="false">Courses <%- icon('chevron') %></button>
@@ -64,6 +69,8 @@
       <div class="menu-mobile-extra">
         <% if (site.moodleUrl) { %><a href="<%= site.moodleUrl %>" target="_blank" rel="noopener"><%- icon('laptop') %>eStudy Lounge</a><% } %>
         <% if (site.portalUrl) { %><a href="<%= site.portalUrl %>" target="_blank" rel="noopener"><%- icon('login') %>Learner Portal</a><% } %>
+        <a href="/admin/login"><%- icon('shield') %>Staff login</a>
+        <a class="btn btn-primary btn-block" href="/contact">Enrol now</a>
       </div>
     </nav>
     <div class="nav-cta">
