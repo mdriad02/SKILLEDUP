@@ -1,0 +1,98 @@
+<%- include('_top') %>
+<% const s = site; %>
+<form method="post" action="/admin/settings" enctype="multipart/form-data" class="f" data-dirty-guard>
+  <div class="bar sticky">
+    <span class="hint">Changes apply across the whole website.</span>
+    <button class="btn btn-primary" type="submit"><%- icon('check') %>Save settings</button>
+  </div>
+  <div class="form-grid">
+    <div class="form-main">
+      <section class="panel">
+        <h2>Homepage hero</h2>
+        <label>Eyebrow text<input name="heroEyebrow" value="<%= s.heroEyebrow %>"></label>
+        <label>Headline<input name="heroTitle" value="<%= s.heroTitle %>"></label>
+        <label>Subheading<textarea name="heroSubtitle" rows="3"><%= s.heroSubtitle %></textarea></label>
+        <div class="row">
+          <label>Years of experience (stat)<input name="yearsExperience" value="<%= s.yearsExperience %>"></label>
+          <label>Announcement bar <small>Leave blank to hide</small><input name="announcement" value="<%= s.announcement %>"></label>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>Contact details</h2>
+        <div class="row">
+          <label>Phone<input name="phone" value="<%= s.phone %>"></label>
+          <label>Email<input name="email" type="email" value="<%= s.email %>"></label>
+        </div>
+        <label>Head office address<input name="address" value="<%= s.address %>"></label>
+        <label>Map search (used for the contact page map)<input name="mapQuery" value="<%= s.mapQuery %>"></label>
+      </section>
+
+      <section class="panel">
+        <h2>Campuses</h2>
+        <div class="repeat" data-repeat>
+          <% (s.campuses || []).concat([{}]).forEach(c => { %>
+          <div class="row repeat-row">
+            <label>Name<input name="campusName" value="<%= c.name || '' %>"></label>
+            <label class="w50">Address<input name="campusAddress" value="<%= c.address || '' %>"></label>
+            <label>Phone<input name="campusPhone" value="<%= c.phone || '' %>"></label>
+            <button type="button" class="ib danger" data-remove-row title="Remove"><%- icon('trash') %></button>
+          </div>
+          <% }) %>
+        </div>
+        <button type="button" class="btn btn-ghost btn-sm" data-add-row><%- icon('plus') %>Add campus</button>
+      </section>
+
+      <section class="panel">
+        <h2>Department contacts</h2>
+        <div class="repeat" data-repeat>
+          <% (s.contacts || []).concat([{}]).forEach(c => { %>
+          <div class="row repeat-row">
+            <label>Role<input name="contactRole" value="<%= c.role || '' %>"></label>
+            <label>Email<input name="contactEmail" type="email" value="<%= c.email || '' %>"></label>
+            <button type="button" class="ib danger" data-remove-row title="Remove"><%- icon('trash') %></button>
+          </div>
+          <% }) %>
+        </div>
+        <button type="button" class="btn btn-ghost btn-sm" data-add-row><%- icon('plus') %>Add contact</button>
+      </section>
+
+      <section class="panel">
+        <h2>Footer</h2>
+        <label>Acknowledgement of Country<textarea name="acknowledgement" rows="3"><%= s.acknowledgement %></textarea></label>
+        <label>Inclusion statement<textarea name="inclusion" rows="2"><%= s.inclusion %></textarea></label>
+      </section>
+    </div>
+
+    <aside class="form-side">
+      <section class="panel">
+        <h2>Identity</h2>
+        <label>Organisation name<input name="siteName" value="<%= s.siteName %>"></label>
+        <label>Short name<input name="shortName" value="<%= s.shortName %>"></label>
+        <div class="row">
+          <label>RTO number<input name="rtoNumber" value="<%= s.rtoNumber %>"></label>
+          <label>CRICOS code<input name="cricosCode" value="<%= s.cricosCode %>"></label>
+        </div>
+      </section>
+      <section class="panel">
+        <h2>Logo</h2>
+        <% if (s.logo) { %><img class="thumb contain" src="<%= s.logo %>" alt=""><label class="check"><input type="checkbox" name="removeLogo"> Remove logo</label><% } else { %><p class="hint">Using the default “SU” text logo.</p><% } %>
+        <input type="file" name="logo" accept="image/*">
+      </section>
+      <section class="panel">
+        <h2>Hero background</h2>
+        <% if (s.heroImage) { %><img class="thumb" src="<%= s.heroImage %>" alt=""><label class="check"><input type="checkbox" name="removeHero"> Remove image</label><% } else { %><p class="hint">Optional photo behind the homepage hero.</p><% } %>
+        <input type="file" name="heroImage" accept="image/*">
+      </section>
+      <section class="panel">
+        <h2>Links</h2>
+        <label>eStudy Lounge (Moodle) URL<input name="moodleUrl" type="url" value="<%= s.moodleUrl %>"></label>
+        <label>Learner Portal URL<input name="portalUrl" type="url" value="<%= s.portalUrl %>"></label>
+        <label>Facebook<input name="facebook" type="url" value="<%= s.facebook %>"></label>
+        <label>Instagram<input name="instagram" type="url" value="<%= s.instagram %>"></label>
+        <label>LinkedIn<input name="linkedin" type="url" value="<%= s.linkedin %>"></label>
+      </section>
+    </aside>
+  </div>
+</form>
+<%- include('_bottom') %>

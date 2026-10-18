@@ -1,0 +1,37 @@
+<%- include('_top') %>
+<div class="kpis">
+  <a class="kpi" href="/admin/courses"><%- icon('book') %><div><strong><%= stats.courses %></strong><span><%= stats.published %> published courses</span></div></a>
+  <a class="kpi" href="/admin/pages"><%- icon('file') %><div><strong><%= stats.pages %></strong><span>pages</span></div></a>
+  <a class="kpi" href="/admin/enquiries"><%- icon('inbox') %><div><strong><%= stats.enquiries %></strong><span><%= unread %> unread enquiries</span></div></a>
+  <a class="kpi" href="/admin/documents"><%- icon('download') %><div><strong><%= stats.documents %></strong><span>documents &amp; links</span></div></a>
+</div>
+
+<div class="grid2">
+  <section class="panel">
+    <div class="panel-h"><h2>Recent enquiries</h2><a href="/admin/enquiries">View all</a></div>
+    <% if (!recent.length) { %>
+      <p class="empty-s">No enquiries yet. Submissions from the website's contact and course forms appear here.</p>
+    <% } else { %>
+      <ul class="list">
+        <% recent.forEach(e => { %>
+        <li class="<%= e.read ? '' : 'unread' %>">
+          <div><strong><%= e.name %></strong><small><%= e.course || 'General enquiry' %></small></div>
+          <time><%= new Date(e.createdAt).toLocaleDateString('en-AU', { day: 'numeric', month: 'short' }) %></time>
+        </li>
+        <% }) %>
+      </ul>
+    <% } %>
+  </section>
+  <section class="panel">
+    <div class="panel-h"><h2>Quick actions</h2></div>
+    <div class="quick-actions">
+      <a href="/admin/courses/new"><%- icon('plus') %>Add a course</a>
+      <a href="/admin/pages/new"><%- icon('file') %>Create a page</a>
+      <a href="/admin/documents"><%- icon('download') %>Upload a document</a>
+      <a href="/admin/testimonials"><%- icon('star') %>Add a testimonial</a>
+      <a href="/admin/settings"><%- icon('settings') %>Edit homepage &amp; contact info</a>
+      <a href="/admin/media"><%- icon('image') %>Upload images</a>
+    </div>
+  </section>
+</div>
+<%- include('_bottom') %>

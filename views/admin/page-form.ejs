@@ -1,0 +1,41 @@
+<%- include('_top', { editor: true }) %>
+<% const isNew = !page.id; %>
+<form method="post" action="<%= isNew ? '/admin/pages' : '/admin/pages/' + page.id %>" class="f editor-form" data-dirty-guard>
+  <div class="bar sticky">
+    <a class="btn btn-ghost" href="/admin/pages">← All pages</a>
+    <div class="bar-r">
+      <% if (!isNew && page.published) { %><a class="btn btn-ghost" target="_blank" href="/<%= page.slug %>"><%- icon('eye') %>View</a><% } %>
+      <button class="btn btn-primary" type="submit"><%- icon('check') %><%= isNew ? 'Create page' : 'Save changes' %></button>
+    </div>
+  </div>
+  <div class="form-grid">
+    <div class="form-main">
+      <section class="panel">
+        <label>Page title<input name="title" value="<%= page.title || '' %>" required></label>
+        <label>Intro <small>Shown under the title in the page banner</small><textarea name="intro" rows="2"><%= page.intro || '' %></textarea></label>
+        <label>Content</label>
+        <div class="rte rte-tall" data-target="body"><%- page.body || '' %></div>
+        <input type="hidden" name="body" value="<%= page.body || '' %>">
+      </section>
+    </div>
+    <aside class="form-side">
+      <section class="panel">
+        <h2>Publishing</h2>
+        <label class="switch"><input type="checkbox" name="published" <%= page.published ? 'checked' : '' %>><span></span>Published</label>
+        <label>Show in menu
+          <select name="group">
+            <option value="about" <%= page.group === 'about' ? 'selected' : '' %>>About</option>
+            <option value="student" <%= page.group === 'student' ? 'selected' : '' %>>Student Info</option>
+            <option value="" <%= !page.group ? 'selected' : '' %>>Not in menu</option>
+          </select>
+        </label>
+        <label>URL slug<input name="slug" value="<%= page.slug || '' %>" placeholder="auto from title"></label>
+      </section>
+      <section class="panel">
+        <h2>Tips</h2>
+        <p class="hint">To link a PDF, upload it in <a href="/admin/media">Media library</a>, copy its URL, then select text here and click the link button.</p>
+      </section>
+    </aside>
+  </div>
+</form>
+<%- include('_bottom', { editor: true }) %>

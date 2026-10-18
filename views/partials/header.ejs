@@ -1,0 +1,75 @@
+<%
+  const aboutPages = navPages.filter(p => p.group === 'about');
+  const studentPages = navPages.filter(p => p.group === 'student');
+  const intl = navCourses.filter(c => c.audience === 'international');
+  const dom = navCourses.filter(c => c.audience === 'domestic');
+  const is = (p) => path === p || (p !== '/' && path.startsWith(p));
+%>
+<% if (site.announcement) { %>
+<div class="announce"><div class="wrap"><span><%= site.announcement %></span><a href="/contact">Enquire <%- icon('arrow') %></a></div></div>
+<% } %>
+<div class="topbar">
+  <div class="wrap">
+    <div class="topbar-l">
+      <a href="tel:<%= site.phone.replace(/\s/g,'') %>"><%- icon('phone') %><%= site.phone %></a>
+      <a href="mailto:<%= site.email %>"><%- icon('mail') %><%= site.email %></a>
+    </div>
+    <div class="topbar-r">
+      <span class="badge-mini">RTO <%= site.rtoNumber %></span>
+      <span class="badge-mini">CRICOS <%= site.cricosCode %></span>
+      <% if (site.moodleUrl) { %><a href="<%= site.moodleUrl %>" target="_blank" rel="noopener"><%- icon('laptop') %>eStudy Lounge</a><% } %>
+      <% if (site.portalUrl) { %><a href="<%= site.portalUrl %>" target="_blank" rel="noopener"><%- icon('login') %>Learner Portal</a><% } %>
+    </div>
+  </div>
+</div>
+<header class="nav" id="nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="/" aria-label="<%= site.siteName %> home">
+      <% if (site.logo) { %><img src="<%= site.logo %>" alt="<%= site.siteName %>"><% } else { %>
+      <span class="brand-mark">SU</span><span class="brand-text"><strong><%= site.shortName %></strong><small>Institute</small></span>
+      <% } %>
+    </a>
+    <nav class="menu" id="menu" aria-label="Main">
+      <a href="/" class="<%= path === '/' ? 'active' : '' %>">Home</a>
+      <div class="dd">
+        <button class="dd-btn <%= is('/courses') ? 'active' : '' %>" aria-expanded="false">Courses <%- icon('chevron') %></button>
+        <div class="dd-panel mega">
+          <div>
+            <h6>Domestic students</h6>
+            <% dom.forEach(c => { %><a href="/courses/<%= c.slug %>"><span class="code"><%= c.code %></span><%= c.title %></a><% }) %>
+          </div>
+          <div>
+            <h6>International students (CRICOS)</h6>
+            <% intl.forEach(c => { %><a href="/courses/<%= c.slug %>"><span class="code"><%= c.code %></span><%= c.title %></a><% }) %>
+            <a class="dd-all" href="/courses">Browse all courses <%- icon('arrow') %></a>
+          </div>
+        </div>
+      </div>
+      <% if (aboutPages.length) { %>
+      <div class="dd">
+        <button class="dd-btn <%= aboutPages.some(p => path === '/' + p.slug) ? 'active' : '' %>" aria-expanded="false">About <%- icon('chevron') %></button>
+        <div class="dd-panel">
+          <% aboutPages.forEach(p => { %><a href="/<%= p.slug %>"><%= p.title %></a><% }) %>
+        </div>
+      </div>
+      <% } %>
+      <div class="dd">
+        <button class="dd-btn <%= is('/student-info') || studentPages.some(p => path === '/' + p.slug) ? 'active' : '' %>" aria-expanded="false">Student Info <%- icon('chevron') %></button>
+        <div class="dd-panel">
+          <a href="/student-info">Handbooks, policies &amp; forms</a>
+          <% studentPages.forEach(p => { %><a href="/<%= p.slug %>"><%= p.title %></a><% }) %>
+        </div>
+      </div>
+      <a href="/contact" class="<%= is('/contact') ? 'active' : '' %>">Contact</a>
+      <div class="menu-mobile-extra">
+        <% if (site.moodleUrl) { %><a href="<%= site.moodleUrl %>" target="_blank" rel="noopener"><%- icon('laptop') %>eStudy Lounge</a><% } %>
+        <% if (site.portalUrl) { %><a href="<%= site.portalUrl %>" target="_blank" rel="noopener"><%- icon('login') %>Learner Portal</a><% } %>
+      </div>
+    </nav>
+    <div class="nav-cta">
+      <a class="btn btn-primary" href="/contact">Enrol now</a>
+      <button class="burger" id="burger" aria-label="Open menu" aria-controls="menu" aria-expanded="false"><%- icon('menu') %></button>
+    </div>
+  </div>
+</header>
+<main id="main">

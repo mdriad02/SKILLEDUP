@@ -1,0 +1,36 @@
+<%- include('_top') %>
+<div class="grid2">
+  <section class="panel">
+    <h2>Change your password</h2>
+    <% if (user.mustChangePassword) { %><p class="warn">You're using a temporary password. Please set a new one to continue.</p><% } %>
+    <form method="post" action="/admin/account/password" class="f">
+      <label>Current password<input type="password" name="current" required autocomplete="current-password"></label>
+      <label>New password <small>At least 10 characters</small><input type="password" name="next" required minlength="10" autocomplete="new-password"></label>
+      <label>Confirm new password<input type="password" name="confirm" required minlength="10" autocomplete="new-password"></label>
+      <button class="btn btn-primary" type="submit">Update password</button>
+    </form>
+  </section>
+  <section class="panel">
+    <h2>Admin users</h2>
+    <ul class="list">
+      <% users.forEach(u => { %>
+      <li>
+        <div><strong><%= u.name %></strong><small>@<%= u.username %><%= u.lastLogin ? ' · last sign-in ' + new Date(u.lastLogin).toLocaleDateString('en-AU') : ' · never signed in' %></small></div>
+        <% if (u.id !== user.id) { %>
+        <form method="post" action="/admin/account/users/<%= u.id %>/delete" data-confirm="Remove admin user <%= u.username %>?"><button class="ib danger" title="Remove"><%- icon('trash') %></button></form>
+        <% } else { %><span class="pill pill-light">You</span><% } %>
+      </li>
+      <% }) %>
+    </ul>
+    <h3>Add a user</h3>
+    <form method="post" action="/admin/account/users" class="f">
+      <div class="row">
+        <label>Name<input name="name" required></label>
+        <label>Username<input name="username" required pattern="[a-zA-Z0-9._\-]{3,32}"></label>
+      </div>
+      <label>Temporary password <small>They'll be asked to change it on first sign-in</small><input type="password" name="password" required minlength="10" autocomplete="new-password"></label>
+      <button class="btn btn-ghost" type="submit"><%- icon('plus') %>Add user</button>
+    </form>
+  </section>
+</div>
+<%- include('_bottom') %>

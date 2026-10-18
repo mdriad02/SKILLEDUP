@@ -1,0 +1,151 @@
+<%- include('partials/head') %>
+<%- include('partials/header') %>
+
+<section class="hero" <% if (site.heroImage) { %>style="--hero-img:url('<%= site.heroImage %>')"<% } %>>
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <span class="eyebrow"><%= site.heroEyebrow %></span>
+      <h1><%= site.heroTitle %></h1>
+      <p class="lead"><%= site.heroSubtitle %></p>
+      <form class="hero-search" action="/courses" method="get" role="search">
+        <%- icon('search') %>
+        <input name="q" placeholder="Search courses, e.g. cookery, CHC40225" aria-label="Search courses">
+        <select name="audience" aria-label="Student type">
+          <option value="">All students</option>
+          <option value="domestic">Domestic</option>
+          <option value="international">International</option>
+        </select>
+        <button class="btn btn-primary" type="submit">Find a course</button>
+      </form>
+      <div class="hero-trust">
+        <span><%- icon('shield') %>RTO <%= site.rtoNumber %></span>
+        <span><%- icon('globe') %>CRICOS <%= site.cricosCode %></span>
+        <span><%- icon('award') %>AQF-aligned qualifications</span>
+      </div>
+    </div>
+    <div class="hero-visual" aria-hidden="true">
+      <div class="hv-card hv-1"><%- icon('chef') %><div><strong>Commercial kitchen</strong><small>Hands-on training in Footscray</small></div></div>
+      <div class="hv-card hv-2"><%- icon('school') %><div><strong>Real placements</strong><small>Schools, services &amp; venues</small></div></div>
+      <div class="hv-card hv-3"><%- icon('calendar') %><div><strong>Monthly intakes</strong><small>Start when you're ready</small></div></div>
+      <div class="hv-orb"></div>
+    </div>
+  </div>
+</section>
+
+<section class="stats">
+  <div class="wrap stats-grid">
+    <div><strong><%= site.yearsExperience %></strong><span>years of industry experience</span></div>
+    <div><strong><%= total %></strong><span>accredited courses</span></div>
+    <div><strong><%= areas.length %></strong><span>career areas</span></div>
+    <div><strong>3</strong><span>Melbourne locations</span></div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">Explore by industry</span>
+      <h2>Find the path that fits you</h2>
+      <p>Every qualification is nationally recognised and designed with employers, so what you learn is what the job needs.</p>
+    </div>
+    <div class="areas">
+      <% areas.forEach(a => { %>
+      <a class="area area-<%= a.key %>" href="/courses?area=<%= a.key %>">
+        <span class="area-ic"><%- icon(a.icon) %></span>
+        <h3><%= a.name %></h3>
+        <p><%= a.blurb %></p>
+        <span class="area-count"><%= counts[a.key] || 0 %> course<%= counts[a.key] === 1 ? '' : 's' %> <%- icon('arrow') %></span>
+      </a>
+      <% }) %>
+    </div>
+  </div>
+</section>
+
+<% if (featured.length) { %>
+<section class="section section-tint">
+  <div class="wrap">
+    <div class="section-head row">
+      <div>
+        <span class="eyebrow">Popular right now</span>
+        <h2>Featured courses</h2>
+      </div>
+      <a class="btn btn-outline" href="/courses">View all courses <%- icon('arrow') %></a>
+    </div>
+    <div class="cgrid">
+      <% featured.forEach(c => { %><%- include('partials/course-card', { c }) %><% }) %>
+    </div>
+  </div>
+</section>
+<% } %>
+
+<section class="section">
+  <div class="wrap split">
+    <div>
+      <span class="eyebrow">Why Skilled Up</span>
+      <h2>Training that gets you job-ready</h2>
+      <p class="lead-sm">We keep classes practical and support personal, so you finish with skills, confidence and a qualification employers recognise.</p>
+      <a class="btn btn-primary" href="/about-us">About us <%- icon('arrow') %></a>
+    </div>
+    <div class="features">
+      <div class="feature"><%- icon('briefcase') %><h4>Industry-led trainers</h4><p>Learn from people who have worked in the kitchens, classrooms and sites you're heading to.</p></div>
+      <div class="feature"><%- icon('laptop') %><h4>Flexible study</h4><p>Self-paced, blended and face-to-face options with weekly or monthly payment plans.</p></div>
+      <div class="feature"><%- icon('users') %><h4>Placement support</h4><p>Our team helps you find and complete the work placement your course requires.</p></div>
+      <div class="feature"><%- icon('heart') %><h4>Student wellbeing</h4><p>Academic, LLN and welfare support from enrolment to graduation.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="duo">
+      <a class="duo-card duo-dom" href="/courses?audience=domestic">
+        <span class="eyebrow">For domestic students</span>
+        <h3>Upskill or change careers in Australia</h3>
+        <p>Education support, early childhood, building and real estate — with Skills First subsidies available for eligible building courses.</p>
+        <span class="duo-link">Domestic courses <%- icon('arrow') %></span>
+      </a>
+      <a class="duo-card duo-intl" href="/courses?audience=international">
+        <span class="eyebrow">For international students</span>
+        <h3>Study hospitality in the heart of Melbourne</h3>
+        <p>CRICOS-registered cookery and hospitality management programs with theory on Collins Street and practicals in a commercial kitchen.</p>
+        <span class="duo-link">International courses <%- icon('arrow') %></span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<% if (testimonials.length) { %>
+<section class="section section-tint">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">Student stories</span>
+      <h2>What our students say</h2>
+    </div>
+    <div class="reviews">
+      <% testimonials.forEach(t => { %>
+      <figure class="review">
+        <div class="stars"><% for (let i = 0; i < (t.rating || 5); i++) { %><%- icon('star') %><% } %></div>
+        <blockquote><%= t.text %></blockquote>
+        <figcaption><strong><%= t.name %></strong><% if (t.course) { %><span><%= t.course %></span><% } %></figcaption>
+        <% if (t.link) { %><a href="<%= t.link %>" target="_blank" rel="noopener" class="review-link">Read on Google <%- icon('external') %></a><% } %>
+      </figure>
+      <% }) %>
+    </div>
+  </div>
+</section>
+<% } %>
+
+<section class="cta">
+  <div class="wrap cta-inner">
+    <div>
+      <h2>Ready to take the next step?</h2>
+      <p>Talk to our admissions team about entry requirements, fees and start dates.</p>
+    </div>
+    <div class="cta-actions">
+      <a class="btn btn-light" href="/contact">Make an enquiry</a>
+      <a class="btn btn-ghost-light" href="tel:<%= site.phone.replace(/\s/g,'') %>"><%- icon('phone') %><%= site.phone %></a>
+    </div>
+  </div>
+</section>
+
+<%- include('partials/footer') %>

@@ -1,0 +1,104 @@
+<%- include('_top', { editor: true }) %>
+<% const isNew = !course.id; const v = (k) => course[k] || ''; %>
+<form method="post" action="<%= isNew ? '/admin/courses' : '/admin/courses/' + course.id %>" enctype="multipart/form-data" class="f editor-form" data-dirty-guard>
+  <div class="bar sticky">
+    <a class="btn btn-ghost" href="/admin/courses">← All courses</a>
+    <div class="bar-r">
+      <% if (!isNew) { %><a class="btn btn-ghost" target="_blank" href="/courses/<%= course.slug %>"><%- icon('eye') %>Preview</a><% } %>
+      <button class="btn btn-primary" type="submit"><%- icon('check') %><%= isNew ? 'Create course' : 'Save changes' %></button>
+    </div>
+  </div>
+
+  <div class="form-grid">
+    <div class="form-main">
+      <section class="panel">
+        <h2>Basics</h2>
+        <div class="row">
+          <label class="w30">Course code<input name="code" value="<%= v('code') %>" required placeholder="e.g. SIT30821"></label>
+          <label>Title<input name="title" value="<%= v('title') %>" required placeholder="e.g. Certificate III in Commercial Cookery"></label>
+        </div>
+        <label>Short summary <small>Shown on course cards and at the top of the course page</small>
+          <textarea name="summary" rows="2" maxlength="220"><%= v('summary') %></textarea></label>
+        <label>Overview <small>Main description</small></label>
+        <div class="rte" data-target="overview"><%- v('overview') %></div>
+        <input type="hidden" name="overview" value="<%= v('overview') %>">
+      </section>
+
+      <section class="panel">
+        <h2>Key details</h2>
+        <div class="row">
+          <label>Duration<input name="duration" value="<%= v('duration') %>" placeholder="e.g. 52 weeks"></label>
+          <label>Delivery mode<input name="delivery" value="<%= v('delivery') %>" placeholder="e.g. Face to face"></label>
+        </div>
+        <div class="row">
+          <label>Intakes<input name="intake" value="<%= v('intake') %>" placeholder="e.g. Monthly"></label>
+          <label>Fees<input name="fees" value="<%= v('fees') %>" placeholder="e.g. From $1,999"></label>
+        </div>
+        <div class="row">
+          <label>Theory location<input name="theoryLocation" value="<%= v('theoryLocation') %>"></label>
+          <label>Practical / placement<input name="practicalLocation" value="<%= v('practicalLocation') %>"></label>
+        </div>
+        <label>CRICOS code <small>International courses only</small><input name="cricos" value="<%= v('cricos') %>"></label>
+      </section>
+
+      <section class="panel">
+        <h2>Study options &amp; pricing</h2>
+        <p class="hint">One option per line: <code>Name | Duration | Delivery | Placement | Total price | Fee breakdown</code>. Leave empty to hide this section.</p>
+        <textarea name="options" rows="3" class="mono" placeholder="Self-Paced | 8 months | Self-paced with support sessions | 100 hours | $1,999 | Enrolment $500 + Tuition $1,499"><%= (course.options || []).map(o => [o.name, o.duration, o.delivery, o.placement, o.total, o.breakdown].join(' | ')).join('\n') %></textarea>
+      </section>
+
+      <section class="panel">
+        <h2>Outcomes, careers &amp; entry</h2>
+        <p class="hint">One item per line.</p>
+        <div class="row">
+          <label>What you'll learn<textarea name="outcomes" rows="5"><%= (course.outcomes || []).join('\n') %></textarea></label>
+          <label>Career outcomes<textarea name="careers" rows="5"><%= (course.careers || []).join('\n') %></textarea></label>
+        </div>
+        <label>Entry requirements<textarea name="entry" rows="5"><%= (course.entry || []).join('\n') %></textarea></label>
+        <label>Important note <small>Shown in a highlighted box under entry requirements</small><textarea name="notes" rows="2"><%= v('notes') %></textarea></label>
+      </section>
+
+      <section class="panel">
+        <h2>Units of competency</h2>
+        <label>Packaging summary<input name="unitsSummary" value="<%= v('unitsSummary') %>" placeholder="e.g. 25 units: 20 core + 5 elective"></label>
+        <p class="hint">One unit per line: <code>CODE | Title | Core / Elective</code></p>
+        <textarea name="units" rows="12" class="mono"><%= (course.units || []).map(u => [u.code, u.title, u.type].join(' | ')).join('\n') %></textarea>
+      </section>
+    </div>
+
+    <aside class="form-side">
+      <section class="panel">
+        <h2>Publishing</h2>
+        <label class="switch"><input type="checkbox" name="published" <%= course.published ? 'checked' : '' %>><span></span>Published on website</label>
+        <label class="switch"><input type="checkbox" name="featured" <%= course.featured ? 'checked' : '' %>><span></span>Feature on homepage</label>
+        <label>URL slug<input name="slug" value="<%= v('slug') %>" placeholder="auto from code + title"></label>
+      </section>
+      <section class="panel">
+        <h2>Category</h2>
+        <label>Student type
+          <select name="audience">
+            <option value="domestic" <%= course.audience === 'domestic' ? 'selected' : '' %>>Domestic</option>
+            <option value="international" <%= course.audience === 'international' ? 'selected' : '' %>>International (CRICOS)</option>
+          </select>
+        </label>
+        <label>Course area
+          <select name="area">
+            <% areas.forEach(a => { %><option value="<%= a.key %>" <%= course.area === a.key ? 'selected' : '' %>><%= a.name %></option><% }) %>
+          </select>
+        </label>
+      </section>
+      <section class="panel">
+        <h2>Cover image</h2>
+        <% if (course.image) { %>
+          <img class="thumb" src="<%= course.image %>" alt="">
+          <label class="check"><input type="checkbox" name="removeImage"> Remove image</label>
+        <% } else { %><p class="hint">No image — a coloured cover with the area icon is shown.</p><% } %>
+        <input type="file" name="image" accept="image/*">
+      </section>
+      <% if (!isNew) { %>
+      <p class="meta-s">Last updated <%= new Date(course.updatedAt || course.createdAt).toLocaleString('en-AU') %></p>
+      <% } %>
+    </aside>
+  </div>
+</form>
+<%- include('_bottom', { editor: true }) %>

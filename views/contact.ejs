@@ -1,0 +1,49 @@
+<%- include('partials/head') %>
+<%- include('partials/header') %>
+<section class="page-hero">
+  <div class="wrap">
+    <nav class="crumbs"><a href="/">Home</a><span>/</span>Contact</nav>
+    <h1>Contact us</h1>
+    <p>Questions about courses, fees or enrolment? Send us a message and we'll get back to you within one business day.</p>
+  </div>
+</section>
+<section class="section section-tight">
+  <div class="wrap contact-grid">
+    <div class="contact-form card">
+      <h2>Send an enquiry</h2>
+      <%- include('partials/enquire-form', { back: '/contact', preset: course }) %>
+    </div>
+    <div class="contact-info">
+      <div class="quick">
+        <a class="quick-item" href="tel:<%= site.phone.replace(/\s/g,'') %>"><%- icon('phone') %><div><small>Call us</small><strong><%= site.phone %></strong></div></a>
+        <a class="quick-item" href="mailto:<%= site.email %>"><%- icon('mail') %><div><small>Email</small><strong><%= site.email %></strong></div></a>
+      </div>
+      <h3>Our locations</h3>
+      <div class="campuses">
+        <% (site.campuses || []).forEach(c => { %>
+        <div class="campus">
+          <%- icon('pin') %>
+          <div>
+            <strong><%= c.name %></strong>
+            <p><%= c.address %></p>
+            <a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=<%= encodeURIComponent(c.address) %>">Directions <%- icon('external') %></a>
+          </div>
+        </div>
+        <% }) %>
+      </div>
+      <h3>Department contacts</h3>
+      <ul class="dept">
+        <% (site.contacts || []).forEach(c => { %>
+        <li><span><%= c.role %></span><a href="mailto:<%= c.email %>"><%= c.email %></a></li>
+        <% }) %>
+      </ul>
+    </div>
+  </div>
+  <div class="wrap">
+    <div class="map">
+      <iframe title="Map to <%= site.siteName %>" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
+        src="https://maps.google.com/maps?q=<%= encodeURIComponent(site.mapQuery) %>&z=15&output=embed"></iframe>
+    </div>
+  </div>
+</section>
+<%- include('partials/footer') %>

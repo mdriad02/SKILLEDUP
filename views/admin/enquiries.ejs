@@ -1,0 +1,32 @@
+<%- include('_top') %>
+<div class="bar">
+  <input class="search" type="search" placeholder="Search enquiries…" data-filter=".enq" aria-label="Search enquiries">
+  <a class="btn btn-ghost" href="/admin/enquiries.csv"><%- icon('download') %>Export CSV</a>
+</div>
+<% if (!enquiries.length) { %>
+  <div class="panel empty-s">No enquiries yet. When someone submits the contact form or a course enquiry form, it will appear here.</div>
+<% } %>
+<div class="enq-list">
+  <% enquiries.forEach(e => { %>
+  <article class="panel enq <%= e.read ? '' : 'unread' %>">
+    <header>
+      <div>
+        <strong><%= e.name %></strong>
+        <% if (!e.read) { %><span class="pill pill-orange">New</span><% } %>
+        <div class="enq-meta">
+          <a href="mailto:<%= e.email %>"><%- icon('mail') %><%= e.email %></a>
+          <% if (e.phone) { %><a href="tel:<%= e.phone %>"><%- icon('phone') %><%= e.phone %></a><% } %>
+          <span><%- icon('clock') %><%= new Date(e.createdAt).toLocaleString('en-AU') %></span>
+        </div>
+      </div>
+      <div class="actions">
+        <form method="post" action="/admin/enquiries/<%= e.id %>/toggle"><button class="btn btn-ghost btn-sm"><%= e.read ? 'Mark unread' : 'Mark read' %></button></form>
+        <form method="post" action="/admin/enquiries/<%= e.id %>/delete" data-confirm="Delete this enquiry from <%= e.name %>?"><button class="ib danger" title="Delete"><%- icon('trash') %></button></form>
+      </div>
+    </header>
+    <% if (e.course) { %><p class="enq-course"><%- icon('book') %><%= e.course %></p><% } %>
+    <% if (e.message) { %><p class="enq-msg"><%= e.message %></p><% } %>
+  </article>
+  <% }) %>
+</div>
+<%- include('_bottom') %>

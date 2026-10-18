@@ -1,0 +1,29 @@
+<%- include('_top') %>
+<% const icons = ['chef','school','child','build','home','book','briefcase','heart','globe','users','laptop','award']; %>
+<form method="post" action="/admin/areas" class="f">
+  <p class="hint">Course areas group courses on the homepage, course filters and footer. Removing an area doesn't delete its courses — reassign them in each course first.</p>
+  <div class="panel p0">
+    <table class="table">
+      <thead><tr><th>Name</th><th>Short description</th><th>Icon</th><th>Key</th><th class="r"></th></tr></thead>
+      <tbody>
+        <% areas.forEach(a => { %>
+        <tr>
+          <td><input name="name" value="<%= a.name %>" required></td>
+          <td><input name="blurb" value="<%= a.blurb %>"></td>
+          <td><select name="icon"><% icons.forEach(i => { %><option <%= a.icon === i ? 'selected' : '' %>><%= i %></option><% }) %></select></td>
+          <td><input name="key" value="<%= a.key %>" readonly class="ro"></td>
+          <td class="r"><button type="button" class="ib danger" data-remove-row title="Remove"><%- icon('trash') %></button></td>
+        </tr>
+        <% }) %>
+        <tr class="new-row">
+          <td><input name="newName" placeholder="Add a new area…"></td>
+          <td><input name="newBlurb" placeholder="Short description"></td>
+          <td><select name="newIcon"><% icons.forEach(i => { %><option><%= i %></option><% }) %></select></td>
+          <td colspan="2"></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="bar"><span></span><button class="btn btn-primary" type="submit"><%- icon('check') %>Save areas</button></div>
+</form>
+<%- include('_bottom') %>

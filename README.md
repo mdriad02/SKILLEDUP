@@ -1,0 +1,49 @@
+# Skilled Up Institute — website + admin CMS
+
+A redesigned version of skilledup.edu.au with a built-in admin panel, so staff can update courses and content without a developer.
+
+**Stack:** Node.js (18+) · Express · EJS templates · JSON-file storage (`data/db.json`) · no database server needed.
+
+## Run it
+
+```bash
+npm install
+npm start          # http://localhost:3000   admin: http://localhost:3000/admin
+```
+
+On first start the app creates `data/db.json` with starter content and writes the initial admin login to `data/initial-admin.txt`. You must change that password on first sign-in; delete the file afterwards.
+
+To set the first admin password yourself, start with `ADMIN_PASSWORD=... npm start` on a fresh install.
+`npm run reset-data` wipes all content back to the starter data. **This deletes your edits.**
+
+## What the admin can manage
+
+| Section | What it controls |
+|---|---|
+| **Courses** | Add, edit, duplicate, reorder, publish or unpublish courses. Fields include code, CRICOS, duration, fees, locations, study options/pricing, outcomes, careers, entry requirements, units of competency and a cover image. |
+| **Course areas** | The industry categories used on the homepage, in filters and in the footer. |
+| **Pages** | Rich-text pages (About, CEO message, fees, international info and so on). Choose whether each appears in the About or Student Info menu. |
+| **Documents & links** | Handbooks, policies, forms and fee schedules shown on `/student-info`. You can upload a file or link to one. |
+| **Testimonials** | Student reviews for the homepage. The section stays hidden until at least one is published. |
+| **Enquiries** | Submissions from the contact form and course enquiry forms. You can mark them read, delete them or export them to CSV. |
+| **Media library** | Upload images and PDFs and copy their URLs into pages. |
+| **Site settings** | Homepage hero text and image, announcement bar, logo, phone/email/address, campuses, department contacts, RTO/CRICOS numbers, portal links, social links and the footer acknowledgement. |
+| **Account & users** | Change your password and add or remove admin users. |
+
+## Content notes
+
+- Course facts (codes, CRICOS codes, durations, fees, locations, unit lists) were carried over from the current site. All descriptive copy is newly written. **Please have staff check every course** before going live.
+- Pages that had no content to carry over (CEO message, Studying with SKUP, Audit Report, agents) are saved as **drafts** with placeholder text. Fill them in and publish them from **Pages**.
+- Student handbook, policy and form links currently point to the existing pages on skilledup.edu.au. Upload the actual PDFs in **Documents & links** to replace them.
+- No student reviews were copied. Add them in **Testimonials**, but only ones you have permission to use.
+- The logo is a text placeholder ("SU"). Upload the official logo in **Site settings**.
+
+## Deploying
+
+The app runs on any Node host (a VPS, Render, Railway, Azure App Service and so on) that has a **persistent disk** for `data/` and `public/uploads/`. Set these environment variables:
+
+- `NODE_ENV=production` (enables secure cookies; serve the site over HTTPS)
+- `SESSION_SECRET=<long random string>`
+- `PORT` if your host requires it
+
+Back up `data/db.json` and `public/uploads/` regularly. Together they hold all of the site's content.

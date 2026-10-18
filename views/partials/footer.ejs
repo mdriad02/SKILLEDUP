@@ -1,0 +1,46 @@
+</main>
+<footer class="footer">
+  <div class="wrap footer-grid">
+    <div class="footer-brand">
+      <a class="brand brand-light" href="/">
+        <% if (site.logo) { %><img src="<%= site.logo %>" alt="<%= site.siteName %>"><% } else { %>
+        <span class="brand-mark">SU</span><span class="brand-text"><strong><%= site.shortName %></strong><small>Institute</small></span><% } %>
+      </a>
+      <p>Nationally recognised qualifications and workforce training, delivered from Melbourne.</p>
+      <div class="footer-badges"><span>RTO <%= site.rtoNumber %></span><span>CRICOS <%= site.cricosCode %></span></div>
+    </div>
+    <div>
+      <h6>Courses</h6>
+      <% areas.forEach(a => { %><a href="/courses?area=<%= a.key %>"><%= a.name %></a><% }) %>
+    </div>
+    <div>
+      <h6>Students</h6>
+      <a href="/student-info">Handbooks &amp; policies</a>
+      <% navPages.filter(p => p.group === 'student').forEach(p => { %><a href="/<%= p.slug %>"><%= p.title %></a><% }) %>
+      <% if (site.moodleUrl) { %><a href="<%= site.moodleUrl %>" target="_blank" rel="noopener">eStudy Lounge</a><% } %>
+      <% if (site.portalUrl) { %><a href="<%= site.portalUrl %>" target="_blank" rel="noopener">Learner Portal</a><% } %>
+    </div>
+    <div>
+      <h6>Get in touch</h6>
+      <p class="fline"><%- icon('pin') %><span><%= site.address %></span></p>
+      <p class="fline"><%- icon('phone') %><a href="tel:<%= site.phone.replace(/\s/g,'') %>"><%= site.phone %></a></p>
+      <p class="fline"><%- icon('mail') %><a href="mailto:<%= site.email %>"><%= site.email %></a></p>
+      <a class="btn btn-ghost-light btn-sm" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=<%= encodeURIComponent(site.mapQuery) %>">Get directions <%- icon('external') %></a>
+    </div>
+  </div>
+  <div class="wrap ack">
+    <p><%= site.acknowledgement %></p>
+    <p><%= site.inclusion %></p>
+  </div>
+  <div class="wrap footer-bottom">
+    <span>© <%= new Date().getFullYear() %> Skilled Up Pty Ltd · RTO No: <%= site.rtoNumber %> · CRICOS Code: <%= site.cricosCode %></span>
+    <span class="social">
+      <% if (site.facebook) { %><a href="<%= site.facebook %>" target="_blank" rel="noopener">Facebook</a><% } %>
+      <% if (site.instagram) { %><a href="<%= site.instagram %>" target="_blank" rel="noopener">Instagram</a><% } %>
+      <% if (site.linkedin) { %><a href="<%= site.linkedin %>" target="_blank" rel="noopener">LinkedIn</a><% } %>
+    </span>
+  </div>
+</footer>
+<script src="/js/site.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,42 @@
+<%- include('_top') %>
+<% const cats = [...new Set(['Handbooks', 'Fees', 'Policies', 'Forms', 'Useful Links', ...documents.map(d => d.category)])]; %>
+<datalist id="cats"><% cats.forEach(c => { %><option value="<%= c %>"><% }) %></datalist>
+<section class="panel">
+  <h2>Add a document or link</h2>
+  <form method="post" action="/admin/documents" enctype="multipart/form-data" class="f row-form">
+    <label>Title<input name="title" required placeholder="e.g. Student Handbook 2026"></label>
+    <label>Category<input name="category" list="cats" value="Policies"></label>
+    <label>Upload file<input type="file" name="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,image/*"></label>
+    <label>…or link URL<input name="url" type="url" placeholder="https://"></label>
+    <button class="btn btn-primary" type="submit"><%- icon('plus') %>Add</button>
+  </form>
+</section>
+<p class="hint">These appear on the public <a href="/student-info" target="_blank">Student Info</a> page, grouped by category.</p>
+<div class="panel p0">
+  <table class="table">
+    <thead><tr><th>Title</th><th>Category</th><th>File / URL</th><th class="r">Actions</th></tr></thead>
+    <tbody>
+      <% documents.forEach(d => { %>
+      <tr>
+        <td colspan="4" class="p0">
+          <form method="post" action="/admin/documents/<%= d.id %>" enctype="multipart/form-data" class="inline-row">
+            <input name="title" value="<%= d.title %>" required aria-label="Title">
+            <input name="category" value="<%= d.category %>" list="cats" aria-label="Category">
+            <div class="url-cell">
+              <input name="url" value="<%= d.url %>" aria-label="URL">
+              <label class="file-mini" title="Replace with uploaded file"><%- icon('download') %><input type="file" name="file"></label>
+            </div>
+            <div class="actions">
+              <button class="ib" title="Save"><%- icon('check') %></button>
+              <a class="ib" href="<%= d.url %>" target="_blank" title="Open"><%- icon('external') %></a>
+              <button class="ib" formaction="/admin/documents/<%= d.id %>/move/up" formenctype="application/x-www-form-urlencoded" title="Move up"><%- icon('up') %></button>
+              <button class="ib danger" formaction="/admin/documents/<%= d.id %>/delete" formenctype="application/x-www-form-urlencoded" data-confirm="Remove “<%= d.title %>”?" title="Delete"><%- icon('trash') %></button>
+            </div>
+          </form>
+        </td>
+      </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>
+<%- include('_bottom') %>

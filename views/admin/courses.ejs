@@ -1,0 +1,32 @@
+<%- include('_top') %>
+<div class="bar">
+  <input class="search" type="search" placeholder="Filter courses…" data-filter=".table tbody tr" aria-label="Filter courses">
+  <a class="btn btn-primary" href="/admin/courses/new"><%- icon('plus') %>New course</a>
+</div>
+<div class="panel p0">
+  <table class="table">
+    <thead><tr><th>Course</th><th>Area</th><th>Students</th><th>Status</th><th class="r">Actions</th></tr></thead>
+    <tbody>
+      <% courses.forEach(c => { %>
+      <tr>
+        <td><a class="strong" href="/admin/courses/<%= c.id %>"><span class="code"><%= c.code %></span><%= c.title %></a></td>
+        <td><%= areaName(c.area) %></td>
+        <td><span class="pill <%= c.audience === 'international' ? 'pill-navy' : 'pill-light' %>"><%= c.audience === 'international' ? 'International' : 'Domestic' %></span></td>
+        <td>
+          <span class="pill <%= c.published ? 'pill-ok' : 'pill-muted' %>"><%= c.published ? 'Published' : 'Draft' %></span>
+          <% if (c.featured) { %><span class="pill pill-orange">Featured</span><% } %>
+        </td>
+        <td class="r actions">
+          <form method="post" action="/admin/courses/<%= c.id %>/move/up"><button class="ib" title="Move up"><%- icon('up') %></button></form>
+          <form method="post" action="/admin/courses/<%= c.id %>/move/down"><button class="ib" title="Move down"><%- icon('down') %></button></form>
+          <a class="ib" href="/courses/<%= c.slug %>" target="_blank" title="View"><%- icon('eye') %></a>
+          <a class="ib" href="/admin/courses/<%= c.id %>" title="Edit"><%- icon('edit') %></a>
+          <form method="post" action="/admin/courses/<%= c.id %>/duplicate"><button class="ib" title="Duplicate"><%- icon('copy') %></button></form>
+          <form method="post" action="/admin/courses/<%= c.id %>/delete" data-confirm="Delete <%= c.code %> <%= c.title %>? This cannot be undone."><button class="ib danger" title="Delete"><%- icon('trash') %></button></form>
+        </td>
+      </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>
+<%- include('_bottom') %>

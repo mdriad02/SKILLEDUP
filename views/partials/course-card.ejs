@@ -1,0 +1,16 @@
+<a class="ccard" href="/courses/<%= c.slug %>">
+  <div class="ccard-media area-<%= c.area %>" <% if (c.image) { %>style="background-image:url('<%= c.image %>')"<% } %>>
+    <% if (!c.image) { %><%- icon((areas.find(a => a.key === c.area) || {}).icon || 'book', 'ccard-ic') %><% } %>
+    <span class="tag <%= c.audience === 'international' ? 'tag-intl' : 'tag-dom' %>"><%= c.audience === 'international' ? 'International' : 'Domestic' %></span>
+  </div>
+  <div class="ccard-body">
+    <span class="code"><%= c.code %><% if (c.cricos) { %> · CRICOS <%= c.cricos %><% } %></span>
+    <h3><%= c.title %></h3>
+    <p><%= c.summary %></p>
+    <ul class="meta">
+      <% if (c.duration) { %><li><%- icon('clock') %><%= c.duration %></li><% } %>
+      <% if (c.delivery) { %><li><%- icon('laptop') %><%= c.delivery %></li><% } %>
+    </ul>
+    <span class="ccard-link">View course <%- icon('arrow') %></span>
+  </div>
+</a>

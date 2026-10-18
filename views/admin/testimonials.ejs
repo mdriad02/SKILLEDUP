@@ -1,0 +1,42 @@
+<%- include('_top') %>
+<section class="panel">
+  <h2>Add a testimonial</h2>
+  <p class="hint">Only publish reviews you have permission to use (for example, your own Google reviews). The homepage "Student stories" section appears once at least one testimonial is published.</p>
+  <form method="post" action="/admin/testimonials" class="f">
+    <div class="row">
+      <label>Student name<input name="name" required></label>
+      <label>Course<input name="course" placeholder="e.g. Cert IV in Education Support"></label>
+      <label class="w20">Rating<select name="rating"><% [5,4,3,2,1].forEach(r => { %><option><%= r %></option><% }) %></select></label>
+    </div>
+    <label>Review<textarea name="text" rows="3" required></textarea></label>
+    <div class="row">
+      <label>Link to original review (optional)<input name="link" type="url" placeholder="https://"></label>
+      <div class="end"><button class="btn btn-primary" type="submit"><%- icon('plus') %>Add testimonial</button></div>
+    </div>
+  </form>
+</section>
+
+<% if (!testimonials.length) { %>
+  <div class="panel empty-s">No testimonials yet.</div>
+<% } %>
+<div class="cards">
+  <% testimonials.forEach(t => { %>
+  <form method="post" action="/admin/testimonials/<%= t.id %>" class="panel f">
+    <div class="row">
+      <label>Name<input name="name" value="<%= t.name %>" required></label>
+      <label>Course<input name="course" value="<%= t.course %>"></label>
+      <label class="w20">Rating<select name="rating"><% [5,4,3,2,1].forEach(r => { %><option <%= t.rating === r ? 'selected' : '' %>><%= r %></option><% }) %></select></label>
+    </div>
+    <label>Review<textarea name="text" rows="3" required><%= t.text %></textarea></label>
+    <label>Link<input name="link" type="url" value="<%= t.link %>"></label>
+    <div class="bar">
+      <label class="switch"><input type="checkbox" name="published" <%= t.published !== false ? 'checked' : '' %>><span></span>Published</label>
+      <div class="bar-r">
+        <button class="btn btn-ghost danger" formaction="/admin/testimonials/<%= t.id %>/delete" data-confirm="Delete this testimonial?"><%- icon('trash') %>Delete</button>
+        <button class="btn btn-primary" type="submit">Save</button>
+      </div>
+    </div>
+  </form>
+  <% }) %>
+</div>
+<%- include('_bottom') %>

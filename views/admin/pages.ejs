@@ -1,0 +1,29 @@
+<%- include('_top') %>
+<% const groupName = { about: 'About menu', student: 'Student Info menu', '': 'Not in menu' }; %>
+<div class="bar">
+  <input class="search" type="search" placeholder="Filter pages…" data-filter=".table tbody tr" aria-label="Filter pages">
+  <a class="btn btn-primary" href="/admin/pages/new"><%- icon('plus') %>New page</a>
+</div>
+<div class="panel p0">
+  <table class="table">
+    <thead><tr><th>Title</th><th>URL</th><th>Menu</th><th>Status</th><th class="r">Actions</th></tr></thead>
+    <tbody>
+      <% pages.forEach(p => { %>
+      <tr>
+        <td><a class="strong" href="/admin/pages/<%= p.id %>"><%= p.title %></a></td>
+        <td><code>/<%= p.slug %></code></td>
+        <td><%= groupName[p.group || ''] %></td>
+        <td><span class="pill <%= p.published ? 'pill-ok' : 'pill-muted' %>"><%= p.published ? 'Published' : 'Draft' %></span></td>
+        <td class="r actions">
+          <form method="post" action="/admin/pages/<%= p.id %>/move/up"><button class="ib" title="Move up"><%- icon('up') %></button></form>
+          <form method="post" action="/admin/pages/<%= p.id %>/move/down"><button class="ib" title="Move down"><%- icon('down') %></button></form>
+          <% if (p.published) { %><a class="ib" href="/<%= p.slug %>" target="_blank" title="View"><%- icon('eye') %></a><% } %>
+          <a class="ib" href="/admin/pages/<%= p.id %>" title="Edit"><%- icon('edit') %></a>
+          <form method="post" action="/admin/pages/<%= p.id %>/delete" data-confirm="Delete the page “<%= p.title %>”?"><button class="ib danger" title="Delete"><%- icon('trash') %></button></form>
+        </td>
+      </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>
+<%- include('_bottom') %>

@@ -1,0 +1,8 @@
+node_modules/
+data/db.json
+data/initial-admin.txt
+public/uploads/*
+!public/uploads/.gitkeep
+data/.session-secret
+data/db.json.tmp
+.claude/

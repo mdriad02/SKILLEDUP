@@ -1,0 +1,25 @@
+<%- include('_top') %>
+<section class="panel">
+  <form method="post" action="/admin/media" enctype="multipart/form-data" class="dropzone" id="dropzone">
+    <%- icon('download') %>
+    <p><strong>Drop files here</strong> or <label class="link">browse<input type="file" name="file" multiple hidden onchange="this.form.submit()"></label></p>
+    <small>Images, PDF, Word, Excel or PowerPoint · up to 15 MB each</small>
+  </form>
+</section>
+<% if (!files.length) { %><div class="panel empty-s">No uploads yet.</div><% } %>
+<div class="media-grid">
+  <% files.forEach(f => { %>
+  <div class="media">
+    <div class="media-prev"><% if (f.image) { %><img src="<%= f.url %>" alt="" loading="lazy"><% } else { %><%- icon('file') %><% } %></div>
+    <div class="media-info">
+      <span title="<%= f.name %>"><%= f.name %></span>
+      <small><%= (f.size / 1024).toFixed(0) %> KB</small>
+    </div>
+    <div class="media-act">
+      <button type="button" class="btn btn-ghost btn-sm" data-copy="<%= f.url %>"><%- icon('copy') %>Copy URL</button>
+      <form method="post" action="/admin/media/<%= encodeURIComponent(f.name) %>/delete" data-confirm="Delete <%= f.name %>? Pages or courses using it will show a broken image."><button class="ib danger" title="Delete"><%- icon('trash') %></button></form>
+    </div>
+  </div>
+  <% }) %>
+</div>
+<%- include('_bottom') %>
