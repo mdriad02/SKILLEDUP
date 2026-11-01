@@ -10,8 +10,8 @@
   const brand = (mode = 'auto') => site.logo
     ? `<img class="logo" src="${site.logo}" alt="${site.siteName}">`
     : mode === 'color'
-      ? `<img class="logo" src="/img/logo-header.png" alt="${site.siteName}" width="173" height="60">`
-      : `<img class="logo logo-light" src="/img/logo-header-white.png" alt="${site.siteName}" width="173" height="60"><img class="logo logo-dark" src="/img/logo-header.png" alt="" aria-hidden="true" width="173" height="60">`;
+      ? `<img class="logo" src="${asset('/img/logo-header.png')}" alt="${site.siteName}" width="155" height="60">`
+      : `<img class="logo logo-light" src="${asset('/img/logo-header-white.png')}" alt="${site.siteName}" width="155" height="60"><img class="logo logo-dark" src="${asset('/img/logo-header.png')}" alt="" aria-hidden="true" width="155" height="60">`;
 %>
 <% if (site.announcement) { %>
 <div class="announce">

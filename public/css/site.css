@@ -722,3 +722,11 @@ a.qcard:hover { transform: translateY(-4px); color: var(--ink); border-color: va
   .accred-row .ic { width: 22px; height: 22px; margin-bottom: 5px; }
   .accred-row b { font-size: 1rem; }
 }
+
+/* ---------- Header logo sizing (full-height logo incl. shield tip) ---------- */
+.brand .logo { height: 60px; }
+.hdr.scrolled .brand .logo { height: 52px; }
+@media (max-width: 720px) {
+  .brand .logo { height: 50px; }
+  .hdr.scrolled .brand .logo { height: 46px; }
+}
