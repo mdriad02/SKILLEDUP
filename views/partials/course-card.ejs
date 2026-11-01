@@ -1,16 +1,21 @@
-<a class="ccard" href="/courses/<%= c.slug %>">
-  <div class="ccard-media area-<%= c.area %>" <% if (c.image) { %>style="background-image:url('<%= c.image %>')"<% } %>>
-    <% if (!c.image) { %><%- icon((areas.find(a => a.key === c.area) || {}).icon || 'book', 'ccard-ic') %><% } %>
-    <span class="tag <%= c.audience === 'international' ? 'tag-intl' : 'tag-dom' %>"><%= c.audience === 'international' ? 'International' : 'Domestic' %></span>
+<% const ar = areas.find(a => a.key === c.area) || {}; %>
+<a class="ccard reveal" href="/courses/<%= c.slug %>" data-audience="<%= c.audience %>">
+  <div class="ccard-top area-<%= c.area %>" <% if (c.image) { %>style="--img:url('<%= c.image %>')"<% } %>>
+    <% if (!c.image) { %><%- icon(ar.icon || 'book', 'ccard-ic') %><% } %>
+    <span class="chip chip-glass"><%= c.code %></span>
+    <span class="chip <%= c.audience === 'international' ? 'chip-navy' : 'chip-white' %>"><%= c.audience === 'international' ? 'International' : 'Domestic' %></span>
   </div>
   <div class="ccard-body">
-    <span class="code"><%= c.code %><% if (c.cricos) { %> · CRICOS <%= c.cricos %><% } %></span>
+    <span class="ccard-area"><%= ar.name || '' %></span>
     <h3><%= c.title %></h3>
     <p><%= c.summary %></p>
-    <ul class="meta">
+    <ul class="ccard-meta">
       <% if (c.duration) { %><li><%- icon('clock') %><%= c.duration %></li><% } %>
       <% if (c.delivery) { %><li><%- icon('laptop') %><%= c.delivery %></li><% } %>
     </ul>
-    <span class="ccard-link">View course <%- icon('arrow') %></span>
+  </div>
+  <div class="ccard-foot">
+    <span><%= c.fees && !/schedule/i.test(c.fees) ? c.fees : 'View details' %></span>
+    <span class="arrow-btn"><%- icon('arrow') %></span>
   </div>
 </a>

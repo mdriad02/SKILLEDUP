@@ -1,26 +1,26 @@
 <%- include('partials/head', { description: page.intro || page.title }) %>
 <%- include('partials/header') %>
-<section class="page-hero">
+<section class="phero">
   <div class="wrap">
-    <nav class="crumbs"><a href="/">Home</a><span>/</span><%= page.title %></nav>
-    <h1><%= page.title %></h1>
-    <% if (page.intro) { %><p><%= page.intro %></p><% } %>
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span class="sep">/</span><span><%= page.title %></span></nav>
+    <h1 class="reveal"><%= page.title %></h1>
+    <% if (page.intro) { %><p class="reveal"><%= page.intro %></p><% } %>
   </div>
 </section>
-<section class="section section-tight">
+<section class="section-tight">
   <div class="wrap page-layout">
-    <article class="prose prose-lg"><%- page.body %></article>
+    <article class="prose prose-lg reveal"><%- page.body %></article>
     <aside class="page-side">
-      <div class="side-card">
+      <div class="card side-cta">
         <h3>Have a question?</h3>
-        <p>Our team is here to help with courses, fees and enrolment.</p>
-        <a class="btn btn-primary btn-block" href="/contact">Contact us</a>
+        <p>Our team can help with courses, fees and enrolment.</p>
+        <a class="btn btn-primary btn-block" href="/contact">Contact us <%- icon('arrow') %></a>
         <a class="side-line" href="tel:<%= site.phone.replace(/\s/g,'') %>"><%- icon('phone') %><%= site.phone %></a>
         <a class="side-line" href="mailto:<%= site.email %>"><%- icon('mail') %><%= site.email %></a>
       </div>
       <% const siblings = navPages.filter(p => p.group && p.group === page.group && p.id !== page.id); %>
       <% if (siblings.length) { %>
-      <div class="side-card">
+      <div class="card">
         <h3>Related pages</h3>
         <% siblings.forEach(p => { %><a class="side-link" href="/<%= p.slug %>"><%= p.title %><%- icon('arrow') %></a><% }) %>
       </div>

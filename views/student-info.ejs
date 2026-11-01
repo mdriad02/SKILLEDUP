@@ -1,25 +1,30 @@
 <%- include('partials/head') %>
 <%- include('partials/header') %>
-<section class="page-hero">
+<section class="phero">
   <div class="wrap">
-    <nav class="crumbs"><a href="/">Home</a><span>/</span>Student Info</nav>
-    <h1>Student information</h1>
-    <p>Handbooks, fee schedules, policies, forms and useful links — all in one place.</p>
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span class="sep">/</span><span>Students</span></nav>
+    <h1 class="reveal">Student hub</h1>
+    <p class="reveal">Portals, handbooks, fee schedules, policies and forms — everything you need in one place.</p>
   </div>
 </section>
-<section class="section section-tight">
+<section class="section-tight" style="padding-top:0">
   <div class="wrap">
     <div class="portal-row">
-      <% if (site.moodleUrl) { %><a class="portal" href="<%= site.moodleUrl %>" target="_blank" rel="noopener"><%- icon('laptop') %><div><strong>eStudy Lounge</strong><small>Access your learning materials</small></div><%- icon('external') %></a><% } %>
-      <% if (site.portalUrl) { %><a class="portal" href="<%= site.portalUrl %>" target="_blank" rel="noopener"><%- icon('login') %><div><strong>Learner Portal</strong><small>Enrolment, results &amp; records</small></div><%- icon('external') %></a><% } %>
-      <% navPages.filter(p => p.group === 'student').forEach(p => { %>
-        <a class="portal" href="/<%= p.slug %>"><%- icon('book') %><div><strong><%= p.title %></strong><small><%= p.intro || 'Read more' %></small></div><%- icon('arrow') %></a>
+      <% if (site.moodleUrl) { %><a class="portal reveal" href="<%= site.moodleUrl %>" target="_blank" rel="noopener"><%- icon('laptop') %><div><strong>eStudy Lounge</strong><small>Your learning materials</small></div><%- icon('external') %></a><% } %>
+      <% if (site.portalUrl) { %><a class="portal reveal" style="--d:.06s" href="<%= site.portalUrl %>" target="_blank" rel="noopener"><%- icon('login') %><div><strong>Learner Portal</strong><small>Enrolment, results &amp; records</small></div><%- icon('external') %></a><% } %>
+      <% navPages.filter(p => p.group === 'student').forEach((p, i) => { %>
+        <a class="portal reveal" style="--d:<%= ((i + 2) * 0.06).toFixed(2) %>s" href="/<%= p.slug %>"><%- icon('book') %><div><strong><%= p.title %></strong><small><%= p.intro || 'Read more' %></small></div><%- icon('arrow') %></a>
       <% }) %>
     </div>
+
+    <div class="docs-head">
+      <div><span class="eyebrow reveal">Documents</span><h2 class="reveal">Handbooks, policies &amp; forms</h2></div>
+      <label class="unit-search reveal"><%- icon('search') %><input id="docSearch" type="search" placeholder="Search documents" aria-label="Search documents"></label>
+    </div>
     <div class="docs">
-      <% Object.entries(groups).forEach(([cat, docs]) => { %>
-      <div class="doc-group">
-        <h2><%= cat %></h2>
+      <% Object.entries(groups).forEach(([cat, docs], gi) => { %>
+      <div class="doc-group reveal" style="--d:<%= (gi % 3 * 0.06).toFixed(2) %>s">
+        <h3><%= cat %><span class="n"><%= docs.length %></span></h3>
         <% docs.forEach(d => { const isFile = d.url.includes('/uploads/'); %>
         <a class="doc" href="<%= d.url %>" <%= isFile ? '' : 'target=_blank rel=noopener' %>>
           <%- icon(isFile ? 'file' : 'link') %><span><%= d.title %></span><%- icon(isFile ? 'download' : 'external') %>

@@ -11,6 +11,20 @@ app.set('views', path.join(__dirname, 'views'));
 app.disable('x-powered-by');
 app.set('trust proxy', 1); // behind a hosting proxy: real client IPs for login throttling
 app.locals.icon = require('./lib/icons');
+// Cache-busting: /css/site.css?v=<hash> changes whenever the file's content changes
+app.locals.asset = (() => {
+  const crypto = require('crypto');
+  const fs = require('fs');
+  const cache = {};
+  const prod = process.env.NODE_ENV === 'production';
+  return (p) => {
+    if (!cache[p] || !prod) {
+      try { cache[p] = crypto.createHash('md5').update(fs.readFileSync(path.join(__dirname, 'public', p))).digest('hex').slice(0, 10); }
+      catch { cache[p] = 'dev'; }
+    }
+    return `${p}?v=${cache[p]}`;
+  };
+})();
 app.locals.areaName = (key) => (db.load().areas.find((a) => a.key === key) || {}).name || key;
 app.use(express.urlencoded({ extended: true, limit: '2mb' }));
 app.use(express.json({ limit: '2mb' }));

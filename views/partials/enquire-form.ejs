@@ -1,21 +1,21 @@
 <form class="form" method="post" action="/enquire" id="enquire">
   <% if (typeof sent !== 'undefined' && sent) { %>
-    <div class="alert alert-ok"><%- icon('check') %> Thanks — your enquiry has been received. Our team will be in touch within one business day.</div>
+    <div class="alert alert-ok"><%- icon('check') %><span>Thanks — your enquiry has been received. Our team will be in touch within one business day.</span></div>
   <% } %>
   <input type="hidden" name="back" value="<%= back %>">
   <div class="hp" aria-hidden="true"><label>Website <input name="website" tabindex="-1" autocomplete="off"></label></div>
   <div class="row2">
-    <label>Full name<input name="name" required autocomplete="name"></label>
-    <label>Phone<input name="phone" type="tel" autocomplete="tel"></label>
+    <label class="field"><span>Full name</span><input name="name" required autocomplete="name" placeholder="Your name"></label>
+    <label class="field"><span>Phone</span><input name="phone" type="tel" autocomplete="tel" placeholder="04xx xxx xxx"></label>
   </div>
-  <label>Email<input name="email" type="email" required autocomplete="email"></label>
-  <label>Course of interest
+  <label class="field"><span>Email</span><input name="email" type="email" required autocomplete="email" placeholder="you@example.com"></label>
+  <label class="field"><span>Course of interest</span>
     <select name="course">
       <option value="">Not sure yet</option>
       <% navCourses.forEach(c => { const v = `${c.code} ${c.title}`; %><option <%= (typeof preset !== 'undefined' && preset === v) ? 'selected' : '' %>><%= v %></option><% }) %>
     </select>
   </label>
-  <label>Message<textarea name="message" rows="4" placeholder="Tell us a little about your goals or questions"></textarea></label>
-  <button class="btn btn-primary btn-block" type="submit">Send enquiry <%- icon('arrow') %></button>
-  <p class="fine">We only use your details to respond to this enquiry.</p>
+  <label class="field"><span>Message</span><textarea name="message" rows="4" placeholder="Tell us a little about your goals or questions"></textarea></label>
+  <button class="btn btn-primary btn-block btn-lg" type="submit">Send enquiry <%- icon('arrow') %></button>
+  <p class="fine"><%- icon('shield') %>We only use your details to respond to this enquiry.</p>
 </form>

@@ -1,11 +1,14 @@
 <%- include('partials/head') %>
 <%- include('partials/header') %>
-<section class="section">
-  <div class="wrap empty">
-    <%- icon('search') %>
+<section class="phero">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span class="sep">/</span><span>Not found</span></nav>
     <h1>We couldn't find that page</h1>
-    <p>It may have moved. Try browsing our courses or head back home.</p>
-    <p><a class="btn btn-primary" href="/courses">Browse courses</a> <a class="btn btn-outline" href="/">Home</a></p>
+    <p>It may have moved or no longer exists. Try browsing our courses or head back home.</p>
+    <div class="course-actions-404">
+      <a class="btn btn-primary btn-lg" href="/courses">Browse courses <%- icon('arrow') %></a>
+      <a class="btn btn-glass btn-lg" href="/">Back to home</a>
+    </div>
   </div>
 </section>
 <%- include('partials/footer') %>

@@ -1,69 +1,127 @@
 (() => {
   const body = document.body;
-  const nav = document.getElementById('nav');
-  const burger = document.getElementById('burger');
+  const $ = (s, el = document) => el.querySelector(s);
+  const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 
-  // Sticky nav shadow
-  const onScroll = () => nav && nav.classList.toggle('scrolled', window.scrollY > 8);
+  // Header shadow once the page scrolls
+  const hdr = $('#hdr');
+  const onScroll = () => hdr && hdr.classList.toggle('scrolled', window.scrollY > 10);
   window.addEventListener('scroll', onScroll, { passive: true });
   onScroll();
 
-  // Mobile menu drawer
-  const menu = document.getElementById('menu');
-  const setMenu = (open) => {
+  // ---------- Mobile drawer ----------
+  const burger = $('#burger');
+  const drawer = $('#drawer');
+  const setDrawer = (open) => {
     body.classList.toggle('menu-open', open);
     if (burger) burger.setAttribute('aria-expanded', open);
-    // Focus after the drawer has become visible (hidden elements can't take focus)
-    if (open) { const c = document.getElementById('menuClose'); if (c) requestAnimationFrame(() => c.focus()); } else if (burger && menu && menu.contains(document.activeElement)) burger.focus();
+    if (drawer) drawer.setAttribute('aria-hidden', !open);
+    if (open) requestAnimationFrame(() => { const c = $('#drawerClose'); if (c) c.focus(); });
+    else if (burger && drawer && drawer.contains(document.activeElement)) burger.focus();
   };
-  if (burger) {
-    burger.addEventListener('click', (e) => { e.stopPropagation(); setMenu(!body.classList.contains('menu-open')); });
-    const closeBtn = document.getElementById('menuClose');
-    if (closeBtn) closeBtn.addEventListener('click', () => setMenu(false));
-    // Tap outside the drawer (on the dimmed page) closes it
-    document.addEventListener('click', (e) => {
-      if (body.classList.contains('menu-open') && !e.target.closest('#menu') && !e.target.closest('#burger')) setMenu(false);
-    });
-    // Following a link inside the drawer closes it
-    if (menu) menu.addEventListener('click', (e) => { if (e.target.closest('a')) setMenu(false); });
-    // Leaving phone width with the drawer open shouldn't leave the page locked
-    window.matchMedia('(min-width: 961px)').addEventListener('change', (m) => { if (m.matches) setMenu(false); });
+  if (burger && drawer) {
+    burger.addEventListener('click', () => setDrawer(!body.classList.contains('menu-open')));
+    $$('[data-close-drawer]', drawer).forEach((el) => el.addEventListener('click', () => setDrawer(false)));
+    drawer.addEventListener('click', (e) => { if (e.target.closest('a')) setDrawer(false); });
+    window.matchMedia('(min-width: 961px)').addEventListener('change', (m) => { if (m.matches) setDrawer(false); });
   }
 
-  // Dropdowns: click toggles (needed for touch + mobile drawer)
-  document.querySelectorAll('.dd-btn').forEach((btn) => {
+  // ---------- Desktop dropdowns (hover via CSS; click/tap + keyboard here) ----------
+  const closeAll = (except) => $$('.dd.open').forEach((d) => {
+    if (d === except) return;
+    d.classList.remove('open');
+    d.querySelector('.dd-btn').setAttribute('aria-expanded', 'false');
+  });
+  $$('.dd-btn').forEach((btn) => {
     btn.addEventListener('click', (e) => {
       e.preventDefault();
       const dd = btn.parentElement;
       const open = !dd.classList.contains('open');
-      document.querySelectorAll('.dd.open').forEach((d) => { d.classList.remove('open'); d.firstElementChild.setAttribute('aria-expanded', 'false'); });
+      closeAll(dd);
       dd.classList.toggle('open', open);
       btn.setAttribute('aria-expanded', open);
     });
   });
+  document.addEventListener('click', (e) => { if (!e.target.closest('.dd')) closeAll(); });
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
-    document.querySelectorAll('.dd.open').forEach((d) => d.classList.remove('open'));
-    if (body.classList.contains('menu-open')) setMenu(false);
+    closeAll();
+    if (body.classList.contains('menu-open')) setDrawer(false);
   });
 
-  // Unit filter on course pages
-  document.querySelectorAll('[data-unit-filter]').forEach((b) => {
-    b.addEventListener('click', () => {
-      const t = b.dataset.unitFilter;
-      document.querySelectorAll('[data-unit-filter]').forEach((x) => x.classList.toggle('on', x === b));
-      document.querySelectorAll('.units li').forEach((li) => { li.hidden = t !== 'all' && li.dataset.type !== t; });
+  // ---------- Scroll reveal ----------
+  const reveals = $$('.reveal');
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((en) => { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } });
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.05 });
+    reveals.forEach((el) => io.observe(el));
+    // Safety net: never leave on-screen content hidden if the observer is slow to fire
+    setTimeout(() => reveals.forEach((el) => { if (el.getBoundingClientRect().top < window.innerHeight) el.classList.add('in'); }), 1200);
+  } else {
+    reveals.forEach((el) => el.classList.add('in'));
+  }
+
+  // ---------- Tabs that filter a card grid by audience ----------
+  $$('[data-tabs]').forEach((tabs) => {
+    const grid = $(tabs.dataset.tabs);
+    if (!grid) return;
+    tabs.addEventListener('click', (e) => {
+      const b = e.target.closest('button[data-filter]');
+      if (!b) return;
+      $$('button', tabs).forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-selected', x === b); });
+      $$('.ccard', grid).forEach((card) => {
+        card.hidden = b.dataset.filter !== 'all' && card.dataset.audience !== b.dataset.filter;
+        card.classList.add('in');
+      });
     });
   });
 
-  // Highlight the course section currently in view
-  const tocLinks = [...document.querySelectorAll('.toc a')];
+  // ---------- Units of competency: type filter + search ----------
+  const units = $('.units');
+  if (units) {
+    let type = 'all';
+    let q = '';
+    const empty = $('.units-empty');
+    const apply = () => {
+      let shown = 0;
+      $$('li', units).forEach((li) => {
+        const ok = (type === 'all' || li.dataset.type === type) && (!q || li.textContent.toLowerCase().includes(q));
+        li.hidden = !ok;
+        if (ok) shown++;
+      });
+      if (empty) empty.hidden = shown > 0;
+    };
+    $$('[data-unit-filter]').forEach((b) => b.addEventListener('click', () => {
+      type = b.dataset.unitFilter;
+      $$('[data-unit-filter]').forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-selected', x === b); });
+      apply();
+    }));
+    const search = $('#unitSearch');
+    if (search) search.addEventListener('input', () => { q = search.value.trim().toLowerCase(); apply(); });
+  }
+
+  // ---------- Document search on Student Info ----------
+  const docSearch = $('#docSearch');
+  if (docSearch) {
+    docSearch.addEventListener('input', () => {
+      const q = docSearch.value.trim().toLowerCase();
+      $$('.doc-group').forEach((g) => {
+        let shown = 0;
+        $$('.doc', g).forEach((d) => { const ok = !q || d.textContent.toLowerCase().includes(q); d.hidden = !ok; if (ok) shown++; });
+        g.hidden = shown === 0;
+      });
+    });
+  }
+
+  // ---------- Highlight the course section in view ----------
+  const tocLinks = $$('.toc a');
   if (tocLinks.length && 'IntersectionObserver' in window) {
     const io = new IntersectionObserver((entries) => {
       entries.forEach((en) => {
         if (en.isIntersecting) tocLinks.forEach((a) => a.classList.toggle('on', a.getAttribute('href') === '#' + en.target.id));
       });
-    }, { rootMargin: '-40% 0px -55% 0px' });
-    tocLinks.forEach((a) => { const s = document.querySelector(a.getAttribute('href')); if (s) io.observe(s); });
+    }, { rootMargin: '-35% 0px -60% 0px' });
+    tocLinks.forEach((a) => { const s = $(a.getAttribute('href')); if (s) io.observe(s); });
   }
 })();

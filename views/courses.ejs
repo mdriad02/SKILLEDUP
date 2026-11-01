@@ -6,15 +6,18 @@
     const s = Object.entries(p).filter(([, v]) => v).map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join('&');
     return '/courses' + (s ? '?' + s : '');
   };
+  const inAud = (c) => !audience || c.audience === audience;
+  const inArea = (c) => !area || c.area === area;
+  const areaObj = areas.find(a => a.key === area);
 %>
-<section class="page-hero">
+<section class="phero">
   <div class="wrap">
-    <nav class="crumbs"><a href="/">Home</a><span>/</span>Courses</nav>
-    <h1>Courses</h1>
-    <p>Nationally recognised qualifications for domestic and international students.</p>
-    <form class="filter-search" action="/courses" method="get" role="search">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span class="sep">/</span><span>Courses</span></nav>
+    <h1 class="reveal">Find your course</h1>
+    <p class="reveal">Nationally recognised qualifications for domestic and international students, with flexible study and real-world placements.</p>
+    <form class="phero-search reveal" action="/courses" method="get" role="search">
       <%- icon('search') %>
-      <input name="q" value="<%= q %>" placeholder="Search by name or code" aria-label="Search courses">
+      <input type="search" name="q" value="<%= q %>" placeholder="Search by name or code" aria-label="Search courses">
       <% if (audience) { %><input type="hidden" name="audience" value="<%= audience %>"><% } %>
       <% if (area) { %><input type="hidden" name="area" value="<%= area %>"><% } %>
       <button class="btn btn-primary" type="submit">Search</button>
@@ -22,31 +25,51 @@
   </div>
 </section>
 
-<section class="section section-tight">
-  <div class="wrap">
-    <div class="filters">
-      <div class="chips" role="group" aria-label="Student type">
-        <a class="chip <%= !audience ? 'on' : '' %>" href="<%= qs({ audience: '' }) %>">All students</a>
-        <a class="chip <%= audience === 'domestic' ? 'on' : '' %>" href="<%= qs({ audience: 'domestic' }) %>">Domestic</a>
-        <a class="chip <%= audience === 'international' ? 'on' : '' %>" href="<%= qs({ audience: 'international' }) %>">International</a>
+<section class="section-tight">
+  <div class="wrap courses-layout">
+    <aside class="filters" aria-label="Filters">
+      <div class="filter-group">
+        <h6>Student type</h6>
+        <div class="filter-list">
+          <a class="filter-link <%= !audience ? 'on' : '' %>" href="<%= qs({ audience: '' }) %>"><span>All students</span><span class="n"><%= navCourses.filter(inArea).length %></span></a>
+          <a class="filter-link <%= audience === 'domestic' ? 'on' : '' %>" href="<%= qs({ audience: 'domestic' }) %>"><span>Domestic</span><span class="n"><%= navCourses.filter(c => inArea(c) && c.audience === 'domestic').length %></span></a>
+          <a class="filter-link <%= audience === 'international' ? 'on' : '' %>" href="<%= qs({ audience: 'international' }) %>"><span>International</span><span class="n"><%= navCourses.filter(c => inArea(c) && c.audience === 'international').length %></span></a>
+        </div>
       </div>
-      <div class="chips" role="group" aria-label="Industry">
-        <a class="chip <%= !area ? 'on' : '' %>" href="<%= qs({ area: '' }) %>">All areas</a>
-        <% areas.forEach(a => { %><a class="chip <%= area === a.key ? 'on' : '' %>" href="<%= qs({ area: a.key }) %>"><%= a.name %></a><% }) %>
+      <div class="filter-group">
+        <h6>Industry</h6>
+        <div class="filter-list">
+          <a class="filter-link <%= !area ? 'on' : '' %>" href="<%= qs({ area: '' }) %>"><span>All industries</span><span class="n"><%= navCourses.filter(inAud).length %></span></a>
+          <% areas.forEach(a => { %>
+          <a class="filter-link area-<%= a.key %> <%= area === a.key ? 'on' : '' %>" href="<%= qs({ area: a.key }) %>"><span><i class="dot"></i><%= a.name %></span><span class="n"><%= navCourses.filter(c => inAud(c) && c.area === a.key).length %></span></a>
+          <% }) %>
+        </div>
       </div>
+    </aside>
+
+    <div>
+      <div class="result-bar">
+        <p><strong><%= courses.length %></strong> course<%= courses.length === 1 ? '' : 's' %><% if (q) { %> for “<%= q %>”<% } %></p>
+        <% if (audience || area || q) { %>
+        <div class="active-filters">
+          <% if (audience) { %><a href="<%= qs({ audience: '' }) %>"><%= audience === 'international' ? 'International' : 'Domestic' %><%- icon('close') %></a><% } %>
+          <% if (areaObj) { %><a href="<%= qs({ area: '' }) %>"><%= areaObj.name %><%- icon('close') %></a><% } %>
+          <% if (q) { %><a href="<%= qs({ q: '' }) %>">“<%= q %>”<%- icon('close') %></a><% } %>
+        </div>
+        <% } %>
+      </div>
+      <% if (courses.length) { %>
+        <div class="cgrid">
+          <% courses.forEach(c => { %><%- include('partials/course-card', { c }) %><% }) %>
+        </div>
+      <% } else { %>
+        <div class="empty">
+          <%- icon('search') %>
+          <h3>No courses match those filters</h3>
+          <p>Try a different search, or <a href="/courses">view every course</a>.</p>
+        </div>
+      <% } %>
     </div>
-    <p class="result-count"><%= courses.length %> course<%= courses.length === 1 ? '' : 's' %> found<% if (q) { %> for “<%= q %>”<% } %></p>
-    <% if (courses.length) { %>
-      <div class="cgrid">
-        <% courses.forEach(c => { %><%- include('partials/course-card', { c }) %><% }) %>
-      </div>
-    <% } else { %>
-      <div class="empty">
-        <%- icon('search') %>
-        <h3>No courses match those filters</h3>
-        <p>Try a different search, or <a href="/courses">view every course</a>.</p>
-      </div>
-    <% } %>
   </div>
 </section>
 <%- include('partials/footer') %>

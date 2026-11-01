@@ -4,79 +4,119 @@
   const intl = navCourses.filter(c => c.audience === 'international');
   const dom = navCourses.filter(c => c.audience === 'domestic');
   const is = (p) => path === p || (p !== '/' && path.startsWith(p));
+  const tel = site.phone.replace(/\s/g, '');
+  const brand = () => site.logo
+    ? `<img src="${site.logo}" alt="${site.siteName}">`
+    : `<span class="brand-mark">SU</span><span class="brand-text"><strong>${site.shortName}</strong><small>Institute</small></span>`;
 %>
 <% if (site.announcement) { %>
-<div class="announce"><div class="wrap"><span><%= site.announcement %></span><a href="/contact">Enquire <%- icon('arrow') %></a></div></div>
-<% } %>
-<div class="topbar">
+<div class="announce">
   <div class="wrap">
-    <div class="topbar-l">
-      <a href="tel:<%= site.phone.replace(/\s/g,'') %>"><%- icon('phone') %><%= site.phone %></a>
-      <a href="mailto:<%= site.email %>"><%- icon('mail') %><%= site.email %></a>
-    </div>
-    <div class="topbar-r">
-      <span class="badge-mini">RTO <%= site.rtoNumber %></span>
-      <span class="badge-mini">CRICOS <%= site.cricosCode %></span>
-      <% if (site.moodleUrl) { %><a href="<%= site.moodleUrl %>" target="_blank" rel="noopener"><%- icon('laptop') %>eStudy Lounge</a><% } %>
-      <% if (site.portalUrl) { %><a href="<%= site.portalUrl %>" target="_blank" rel="noopener"><%- icon('login') %>Learner Portal</a><% } %>
-      <a href="/admin/login"><%- icon('shield') %>Staff login</a>
-    </div>
+    <span class="pulse" aria-hidden="true"></span>
+    <span><%= site.announcement %></span>
+    <a href="/contact">Enquire <%- icon('arrow') %></a>
   </div>
 </div>
-<header class="nav" id="nav">
-  <div class="wrap nav-inner">
-    <a class="brand" href="/" aria-label="<%= site.siteName %> home">
-      <% if (site.logo) { %><img src="<%= site.logo %>" alt="<%= site.siteName %>"><% } else { %>
-      <span class="brand-mark">SU</span><span class="brand-text"><strong><%= site.shortName %></strong><small>Institute</small></span>
-      <% } %>
-    </a>
-    <nav class="menu" id="menu" aria-label="Main">
-      <div class="menu-head">
-        <span>Menu</span>
-        <button class="menu-close" id="menuClose" type="button" aria-label="Close menu"><%- icon('close') %></button>
-      </div>
-      <a href="/" class="<%= path === '/' ? 'active' : '' %>">Home</a>
-      <div class="dd">
-        <button class="dd-btn <%= is('/courses') ? 'active' : '' %>" aria-expanded="false">Courses <%- icon('chevron') %></button>
-        <div class="dd-panel mega">
-          <div>
-            <h6>Domestic students</h6>
-            <% dom.forEach(c => { %><a href="/courses/<%= c.slug %>"><span class="code"><%= c.code %></span><%= c.title %></a><% }) %>
-          </div>
-          <div>
-            <h6>International students (CRICOS)</h6>
-            <% intl.forEach(c => { %><a href="/courses/<%= c.slug %>"><span class="code"><%= c.code %></span><%= c.title %></a><% }) %>
-            <a class="dd-all" href="/courses">Browse all courses <%- icon('arrow') %></a>
+<% } %>
+
+<header class="hdr" id="hdr">
+  <div class="wrap">
+    <div class="hdr-bar">
+      <a class="brand" href="/" aria-label="<%= site.siteName %> home"><%- brand() %></a>
+
+      <nav class="nav-links" aria-label="Main">
+        <a href="/" class="<%= path === '/' ? 'active' : '' %>">Home</a>
+        <div class="dd">
+          <button class="dd-btn <%= is('/courses') ? 'active' : '' %>" aria-expanded="false">Courses <%- icon('chevron') %></button>
+          <div class="dd-panel mega">
+            <div class="mega-col">
+              <h6><%- icon('home') %>Domestic students</h6>
+              <% dom.forEach(c => { %><a href="/courses/<%= c.slug %>"><span class="code"><%= c.code %></span><span><%= c.title %></span></a><% }) %>
+            </div>
+            <div class="mega-col">
+              <h6><%- icon('globe') %>International students</h6>
+              <% intl.forEach(c => { %><a href="/courses/<%= c.slug %>"><span class="code"><%= c.code %></span><span><%= c.title %></span></a><% }) %>
+            </div>
+            <a class="mega-foot" href="/courses"><span><strong>Browse all <%= navCourses.length %> courses</strong><small>Filter by industry and student type</small></span><%- icon('arrow') %></a>
           </div>
         </div>
-      </div>
-      <% if (aboutPages.length) { %>
-      <div class="dd">
-        <button class="dd-btn <%= aboutPages.some(p => path === '/' + p.slug) ? 'active' : '' %>" aria-expanded="false">About <%- icon('chevron') %></button>
-        <div class="dd-panel">
-          <% aboutPages.forEach(p => { %><a href="/<%= p.slug %>"><%= p.title %></a><% }) %>
+        <% if (aboutPages.length) { %>
+        <div class="dd">
+          <button class="dd-btn <%= aboutPages.some(p => path === '/' + p.slug) ? 'active' : '' %>" aria-expanded="false">About <%- icon('chevron') %></button>
+          <div class="dd-panel">
+            <% aboutPages.forEach(p => { %><a href="/<%= p.slug %>"><%= p.title %></a><% }) %>
+          </div>
         </div>
-      </div>
-      <% } %>
-      <div class="dd">
-        <button class="dd-btn <%= is('/student-info') || studentPages.some(p => path === '/' + p.slug) ? 'active' : '' %>" aria-expanded="false">Student Info <%- icon('chevron') %></button>
-        <div class="dd-panel">
-          <a href="/student-info">Handbooks, policies &amp; forms</a>
-          <% studentPages.forEach(p => { %><a href="/<%= p.slug %>"><%= p.title %></a><% }) %>
+        <% } %>
+        <div class="dd">
+          <button class="dd-btn <%= is('/student-info') || studentPages.some(p => path === '/' + p.slug) ? 'active' : '' %>" aria-expanded="false">Students <%- icon('chevron') %></button>
+          <div class="dd-panel">
+            <a href="/student-info">Handbooks, policies &amp; forms</a>
+            <% studentPages.forEach(p => { %><a href="/<%= p.slug %>"><%= p.title %></a><% }) %>
+          </div>
         </div>
+        <a href="/contact" class="<%= is('/contact') ? 'active' : '' %>">Contact</a>
+      </nav>
+
+      <div class="hdr-actions">
+        <div class="dd dd-end">
+          <button class="dd-btn portals" aria-expanded="false"><%- icon('login') %>Portals <%- icon('chevron') %></button>
+          <div class="dd-panel">
+            <% if (site.moodleUrl) { %><a href="<%= site.moodleUrl %>" target="_blank" rel="noopener"><%- icon('laptop') %>eStudy Lounge</a><% } %>
+            <% if (site.portalUrl) { %><a href="<%= site.portalUrl %>" target="_blank" rel="noopener"><%- icon('book') %>Learner Portal</a><% } %>
+            <a href="/admin/login"><%- icon('shield') %>Staff login</a>
+          </div>
+        </div>
+        <a class="btn btn-primary btn-sm hide-sm" href="/contact">Enrol now</a>
+        <button class="burger" id="burger" aria-label="Open menu" aria-controls="drawer" aria-expanded="false"><%- icon('menu') %></button>
       </div>
-      <a href="/contact" class="<%= is('/contact') ? 'active' : '' %>">Contact</a>
-      <div class="menu-mobile-extra">
-        <% if (site.moodleUrl) { %><a href="<%= site.moodleUrl %>" target="_blank" rel="noopener"><%- icon('laptop') %>eStudy Lounge</a><% } %>
-        <% if (site.portalUrl) { %><a href="<%= site.portalUrl %>" target="_blank" rel="noopener"><%- icon('login') %>Learner Portal</a><% } %>
-        <a href="/admin/login"><%- icon('shield') %>Staff login</a>
-        <a class="btn btn-primary btn-block" href="/contact">Enrol now</a>
-      </div>
-    </nav>
-    <div class="nav-cta">
-      <a class="btn btn-primary" href="/contact">Enrol now</a>
-      <button class="burger" id="burger" aria-label="Open menu" aria-controls="menu" aria-expanded="false"><%- icon('menu') %></button>
     </div>
   </div>
 </header>
+
+<%# Mobile drawer lives outside the header so the header's blur can't trap it %>
+<div class="drawer" id="drawer" aria-hidden="true">
+  <div class="drawer-scrim" data-close-drawer></div>
+  <aside class="drawer-panel" aria-label="Menu">
+    <div class="drawer-head">
+      <a class="brand" href="/"><%- brand() %></a>
+      <button class="icon-btn" id="drawerClose" data-close-drawer aria-label="Close menu"><%- icon('close') %></button>
+    </div>
+    <nav class="drawer-nav" aria-label="Mobile">
+      <a href="/" class="<%= path === '/' ? 'active' : '' %>">Home</a>
+      <details <%= is('/courses') ? 'open' : '' %>>
+        <summary>Courses <%- icon('chevron') %></summary>
+        <div class="drawer-sub">
+          <a href="/courses?audience=domestic">Domestic courses</a>
+          <a href="/courses?audience=international">International courses</a>
+          <% areas.forEach(a => { %><a href="/courses?area=<%= a.key %>"><%= a.name %></a><% }) %>
+          <a href="/courses" class="strong">All courses</a>
+        </div>
+      </details>
+      <% if (aboutPages.length) { %>
+      <details>
+        <summary>About <%- icon('chevron') %></summary>
+        <div class="drawer-sub"><% aboutPages.forEach(p => { %><a href="/<%= p.slug %>"><%= p.title %></a><% }) %></div>
+      </details>
+      <% } %>
+      <details>
+        <summary>Students <%- icon('chevron') %></summary>
+        <div class="drawer-sub">
+          <a href="/student-info">Handbooks, policies &amp; forms</a>
+          <% studentPages.forEach(p => { %><a href="/<%= p.slug %>"><%= p.title %></a><% }) %>
+        </div>
+      </details>
+      <a href="/contact" class="<%= is('/contact') ? 'active' : '' %>">Contact</a>
+    </nav>
+    <div class="drawer-portals">
+      <% if (site.moodleUrl) { %><a href="<%= site.moodleUrl %>" target="_blank" rel="noopener"><%- icon('laptop') %>eStudy Lounge</a><% } %>
+      <% if (site.portalUrl) { %><a href="<%= site.portalUrl %>" target="_blank" rel="noopener"><%- icon('book') %>Learner Portal</a><% } %>
+      <a href="/admin/login"><%- icon('shield') %>Staff login</a>
+    </div>
+    <div class="drawer-cta">
+      <a class="btn btn-primary btn-block" href="/contact">Enrol now</a>
+      <a class="btn btn-soft btn-block" href="tel:<%= tel %>"><%- icon('phone') %><%= site.phone %></a>
+    </div>
+  </aside>
+</div>
 <main id="main">
