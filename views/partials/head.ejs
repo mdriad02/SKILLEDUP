@@ -5,13 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title><%= title ? `${title} · ${site.siteName}` : `${site.siteName} — Nationally Recognised Training in Melbourne` %></title>
   <meta name="description" content="<%= typeof description !== 'undefined' ? description : site.heroSubtitle %>">
-  <meta name="theme-color" content="#0a2540">
+  <meta name="theme-color" content="#14215a">
   <script>document.documentElement.classList.add('js')</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Semi+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="<%= asset('/css/site.css') %>">
-  <link rel="icon" href="<%= site.logo || '/favicon.svg' %>">
+  <link rel="icon" type="image/png" href="<%= site.logo ? site.logo : '/img/favicon.png' %>">
+  <link rel="apple-touch-icon" href="/img/mark.png">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>

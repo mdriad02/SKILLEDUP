@@ -79,9 +79,21 @@
         <% if (s.logo) { %><img class="thumb contain" src="<%= s.logo %>" alt=""><label class="check"><input type="checkbox" name="removeLogo"> Remove logo</label><% } else { %><p class="hint">Using the default “SU” text logo.</p><% } %>
         <input type="file" name="logo" accept="image/*">
       </section>
+      <% const heroVideo = s.heroVideo === undefined ? '/video/hero.mp4' : s.heroVideo; %>
       <section class="panel">
-        <h2>Hero background</h2>
-        <% if (s.heroImage) { %><img class="thumb" src="<%= s.heroImage %>" alt=""><label class="check"><input type="checkbox" name="removeHero"> Remove image</label><% } else { %><p class="hint">Optional photo behind the homepage hero.</p><% } %>
+        <h2>Hero video</h2>
+        <% if (heroVideo) { %>
+          <video class="thumb" src="<%= heroVideo %>" muted loop autoplay playsinline></video>
+          <label class="check"><input type="checkbox" name="removeHeroVideo"> Turn off the video (show the image only)</label>
+        <% } else { %><p class="hint">No video — the hero image is shown instead.</p><% } %>
+        <label>Video URL <small>An .mp4 link, e.g. from the Media library</small><input name="heroVideo" value="<%= heroVideo %>" placeholder="/video/hero.mp4"></label>
+        <label>…or upload a new video <small>MP4, short loop, up to <%= typeof maxMb !== 'undefined' ? maxMb : 4 %> MB</small><input type="file" name="heroVideoFile" accept="video/mp4,video/webm"></label>
+      </section>
+      <section class="panel">
+        <h2>Hero image</h2>
+        <p class="hint">Shown while the video loads, and instead of it on devices set to reduce motion.</p>
+        <img class="thumb" src="<%= s.heroImage || '/img/hero-poster.jpg' %>" alt="">
+        <% if (s.heroImage) { %><label class="check"><input type="checkbox" name="removeHero"> Use the default image</label><% } %>
         <input type="file" name="heroImage" accept="image/*">
       </section>
       <section class="panel">

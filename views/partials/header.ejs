@@ -5,9 +5,13 @@
   const dom = navCourses.filter(c => c.audience === 'domestic');
   const is = (p) => path === p || (p !== '/' && path.startsWith(p));
   const tel = site.phone.replace(/\s/g, '');
-  const brand = () => site.logo
-    ? `<img src="${site.logo}" alt="${site.siteName}">`
-    : `<span class="brand-mark">SU</span><span class="brand-text"><strong>${site.shortName}</strong><small>Institute</small></span>`;
+  // Official logo: white wordmark while the header sits over the dark hero, colour once it turns white.
+  // An uploaded logo (Site settings) replaces both.
+  const brand = (mode = 'auto') => site.logo
+    ? `<img class="logo" src="${site.logo}" alt="${site.siteName}">`
+    : mode === 'color'
+      ? `<img class="logo" src="/img/logo-header.png" alt="${site.siteName}" width="173" height="60">`
+      : `<img class="logo logo-light" src="/img/logo-header-white.png" alt="${site.siteName}" width="173" height="60"><img class="logo logo-dark" src="/img/logo-header.png" alt="" aria-hidden="true" width="173" height="60">`;
 %>
 <% if (site.announcement) { %>
 <div class="announce">
@@ -79,7 +83,7 @@
   <div class="drawer-scrim" data-close-drawer></div>
   <aside class="drawer-panel" aria-label="Menu">
     <div class="drawer-head">
-      <a class="brand" href="/"><%- brand() %></a>
+      <a class="brand" href="/"><%- brand('color') %></a>
       <button class="icon-btn" id="drawerClose" data-close-drawer aria-label="Close menu"><%- icon('close') %></button>
     </div>
     <nav class="drawer-nav" aria-label="Mobile">

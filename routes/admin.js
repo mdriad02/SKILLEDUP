@@ -13,7 +13,7 @@ const multerUpload = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: MAX_MB * 1024 * 1024 },
   fileFilter: (req, file, cb) => {
-    const ok = /\.(png|jpe?g|webp|gif|svg|pdf|docx?|xlsx?|pptx?)$/i.test(file.originalname);
+    const ok = /\.(png|jpe?g|webp|gif|svg|pdf|docx?|xlsx?|pptx?|mp4|webm)$/i.test(file.originalname);
     cb(ok ? null : new Error('Unsupported file type'), ok);
   },
 });
@@ -245,16 +245,19 @@ router.get('/enquiries.csv', (req, res) => {
 });
 
 // ---------- settings ----------
-router.get('/settings', (req, res) => res.render('admin/settings', { title: 'Site settings' }));
+router.get('/settings', (req, res) => res.render('admin/settings', { title: 'Site settings', maxMb: MAX_MB }));
 const SETTINGS_FIELDS = ['siteName', 'shortName', 'announcement', 'heroEyebrow', 'heroTitle', 'heroSubtitle', 'phone', 'email', 'address', 'mapQuery',
   'rtoNumber', 'cricosCode', 'yearsExperience', 'moodleUrl', 'portalUrl', 'facebook', 'instagram', 'linkedin', 'acknowledgement', 'inclusion'];
-router.post('/settings', upload.fields([{ name: 'logo', maxCount: 1 }, { name: 'heroImage', maxCount: 1 }]), (req, res) => {
+router.post('/settings', upload.fields([{ name: 'logo', maxCount: 1 }, { name: 'heroImage', maxCount: 1 }, { name: 'heroVideoFile', maxCount: 1 }]), (req, res) => {
   const b = req.body;
   const patch = Object.fromEntries(SETTINGS_FIELDS.map((f) => [f, (b[f] || '').trim()]));
   const logo = uploaded(req, 'logo');
   const hero = uploaded(req, 'heroImage');
+  const video = uploaded(req, 'heroVideoFile');
   if (logo) patch.logo = logo; else if (bool(b.removeLogo)) patch.logo = '';
   if (hero) patch.heroImage = hero; else if (bool(b.removeHero)) patch.heroImage = '';
+  // Hero video: a new upload wins, then "turn off", then whatever is in the URL box ('' = no video)
+  patch.heroVideo = video || (bool(b.removeHeroVideo) ? '' : (b.heroVideo || '').trim());
   patch.contacts = [].concat(b.contactRole || []).map((role, i) => ({ role: role.trim(), email: ([].concat(b.contactEmail || [])[i] || '').trim() })).filter((c) => c.role && c.email);
   patch.campuses = [].concat(b.campusName || []).map((name, i) => ({
     name: name.trim(), address: ([].concat(b.campusAddress || [])[i] || '').trim(), phone: ([].concat(b.campusPhone || [])[i] || '').trim(),

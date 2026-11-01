@@ -1,83 +1,51 @@
 <%- include('partials/head') %>
 <%- include('partials/header') %>
 <%
-  const words = String(site.heroTitle || '').trim().split(' ');
-  const lastWord = words.length > 1 ? words.pop() : '';
-  const spotlight = featured[0] || navCourses[0];
-  const spotArea = spotlight ? (areas.find(a => a.key === spotlight.area) || {}) : {};
   const audCount = (a) => navCourses.filter(c => c.audience === a).length;
+  const heroVideo = site.heroVideo === undefined ? '/video/hero.mp4' : site.heroVideo;
+  const heroPoster = site.heroImage || '/img/hero-poster.jpg';
 %>
 
-<section class="hero" <% if (site.heroImage) { %>style="--hero-img:url('<%= site.heroImage %>')"<% } %>>
-  <div class="hero-bg" aria-hidden="true"><span class="blob blob-1"></span><span class="blob blob-2"></span><span class="blob blob-3"></span></div>
-  <div class="wrap hero-grid">
+<section class="hero" style="--poster:url('<%= heroPoster %>')">
+  <% if (heroVideo) { %>
+  <video class="hero-video" id="heroVideo" autoplay muted loop playsinline preload="metadata" poster="<%= heroPoster %>" aria-hidden="true">
+    <source src="<%= heroVideo %>" type="<%= /\.webm(\?|$)/i.test(heroVideo) ? 'video/webm' : 'video/mp4' %>">
+  </video>
+  <% } %>
+  <div class="hero-shade" aria-hidden="true"></div>
+
+  <div class="wrap hero-inner">
     <div class="hero-copy">
-      <span class="hero-eyebrow reveal"><b>Enrolling</b><%= site.heroEyebrow %></span>
-      <h1 class="reveal" style="--d:.05s"><%= words.join(' ') %> <% if (lastWord) { %><span class="hl"><%= lastWord %></span><% } %></h1>
-      <p class="lead reveal" style="--d:.1s"><%= site.heroSubtitle %></p>
-      <form class="hero-search reveal" style="--d:.15s" action="/courses" method="get" role="search">
-        <%- icon('search') %>
-        <input type="search" name="q" placeholder="Search courses or codes…" aria-label="Search courses">
-        <div class="seg" role="radiogroup" aria-label="Student type">
-          <label><input type="radio" name="audience" value="" checked><span>All</span></label>
-          <label><input type="radio" name="audience" value="domestic"><span>Domestic</span></label>
-          <label><input type="radio" name="audience" value="international"><span>International</span></label>
-        </div>
-        <button class="btn btn-primary" type="submit">Search</button>
-      </form>
-      <div class="hero-stats reveal" style="--d:.2s">
-        <div><strong><%= site.yearsExperience %></strong><span>Years of experience</span></div>
-        <div><strong><%= total %></strong><span>Accredited courses</span></div>
-        <div><strong><%= areas.length %></strong><span>Career pathways</span></div>
+      <span class="hero-kicker reveal"><%= site.heroEyebrow %></span>
+      <h1 class="reveal" style="--d:.06s"><%= site.heroTitle %></h1>
+      <p class="hero-sub reveal" style="--d:.12s"><%= site.heroSubtitle %></p>
+      <div class="hero-actions reveal" style="--d:.18s">
+        <a class="btn btn-primary btn-lg" href="/courses?audience=domestic">Domestic students</a>
+        <a class="btn btn-line btn-lg" href="/courses?audience=international">International students</a>
       </div>
     </div>
 
-    <div class="bento">
-      <% if (spotlight) { %>
-      <a class="b-card b-feature reveal" style="--d:.1s" href="/courses/<%= spotlight.slug %>">
-        <div class="b-top"><span class="b-label">Featured course</span><span class="arrow-btn"><%- icon('arrow') %></span></div>
-        <div>
-          <span class="chip chip-glass"><%= spotlight.code %></span>
-          <h3><%= spotlight.title %></h3>
-          <p><%= spotlight.summary %></p>
-          <div class="b-meta">
-            <% if (spotlight.duration) { %><span class="chip chip-glass"><%- icon('clock') %><%= spotlight.duration %></span><% } %>
-            <% if (spotlight.intake) { %><span class="chip chip-glass"><%- icon('calendar') %><%= spotlight.intake %> intakes</span><% } %>
-          </div>
-        </div>
-      </a>
-      <% } %>
-      <div class="b-card b-stat reveal" style="--d:.18s">
-        <span class="b-icon"><%- icon('award') %></span>
-        <strong><%= total %></strong>
-        <span>nationally recognised qualifications</span>
-      </div>
-      <div class="b-card b-intake reveal" style="--d:.26s">
-        <span class="b-icon"><%- icon('calendar') %></span>
-        <h4>Flexible starts</h4>
-        <p>Monthly intakes, self-paced and blended study options.</p>
-      </div>
-      <div class="b-card b-areas reveal" style="--d:.34s">
-        <span class="b-label">Explore by industry</span>
-        <% areas.forEach(a => { %><a href="/courses?area=<%= a.key %>" class="area-<%= a.key %>"><span class="dot"></span><%= a.name %></a><% }) %>
-      </div>
-    </div>
+    <nav class="hero-links reveal" style="--d:.24s" aria-label="Quick links">
+      <a href="/courses"><span class="hl-ic"><%- icon('book') %></span><span><strong>Explore courses</strong><small><%= total %> nationally recognised qualifications</small></span><span class="hl-go"><%- icon('arrow') %></span></a>
+      <a href="/contact"><span class="hl-ic hl-orange"><%- icon('edit') %></span><span><strong>Enrol now</strong><small>Monthly intakes available</small></span><span class="hl-go"><%- icon('arrow') %></span></a>
+      <a href="/student-info"><span class="hl-ic hl-sky"><%- icon('users') %></span><span><strong>Student hub</strong><small>Handbooks, policies &amp; portals</small></span><span class="hl-go"><%- icon('arrow') %></span></a>
+    </nav>
   </div>
+
+  <% if (heroVideo) { %>
+  <button class="hero-pause" id="heroPause" type="button" aria-label="Pause background video" aria-pressed="false">
+    <span class="when-playing"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></span>
+    <span class="when-paused"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span>
+  </button>
+  <% } %>
 </section>
 
-<div class="trust" aria-label="Accreditation">
-  <div class="marquee">
-    <% for (let k = 0; k < 2; k++) { %>
-    <div class="marquee-track" <%= k ? 'aria-hidden=true' : '' %>>
-      <span><%- icon('shield') %>Registered Training Organisation <%= site.rtoNumber %></span>
-      <span><%- icon('globe') %>CRICOS provider <%= site.cricosCode %></span>
-      <span><%- icon('award') %>AQF-aligned qualifications</span>
-      <span><%- icon('check') %>Nationally recognised training</span>
-      <span><%- icon('pin') %>Melbourne CBD campus</span>
-      <span><%- icon('chef') %>Commercial training kitchen</span>
-      <span><%- icon('users') %>Placement support</span>
-    </div>
-    <% } %>
+<div class="accred">
+  <div class="wrap accred-row">
+    <span><%- icon('shield') %><b>RTO <%= site.rtoNumber %></b>Registered Training Organisation</span>
+    <span><%- icon('globe') %><b>CRICOS <%= site.cricosCode %></b>Approved for international students</span>
+    <span><%- icon('award') %><b>AQF</b>Nationally recognised qualifications</span>
+    <span><%- icon('pin') %><b>Melbourne</b>City campus &amp; training kitchen</span>
   </div>
 </div>
 
@@ -144,7 +112,6 @@
 
 <section class="section section-dark">
   <div class="wrap why">
-    <span class="why-glow" aria-hidden="true"></span>
     <div>
       <span class="eyebrow reveal">Why Skilled Up</span>
       <h2 class="reveal">Training that gets you job-ready — not just qualified.</h2>

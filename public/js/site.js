@@ -9,6 +9,22 @@
   window.addEventListener('scroll', onScroll, { passive: true });
   onScroll();
 
+  // ---------- Hero background video ----------
+  const video = $('#heroVideo');
+  const pauseBtn = $('#heroPause');
+  if (video) {
+    const setPaused = (paused) => {
+      if (paused) video.pause(); else video.play().catch(() => {});
+      if (pauseBtn) {
+        pauseBtn.setAttribute('aria-pressed', paused);
+        pauseBtn.setAttribute('aria-label', paused ? 'Play background video' : 'Pause background video');
+      }
+    };
+    // Respect reduced-motion preferences: show the still poster instead of playing
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) setPaused(true);
+    if (pauseBtn) pauseBtn.addEventListener('click', () => setPaused(!video.paused));
+  }
+
   // ---------- Mobile drawer ----------
   const burger = $('#burger');
   const drawer = $('#drawer');
