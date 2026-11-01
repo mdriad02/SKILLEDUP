@@ -58,7 +58,9 @@ app.use((req, res, next) => {
     const original = res[method].bind(res);
     res[method] = (...args) => db.flush().then(() => original(...args), next);
   }
-  db.ready({ fresh: req.path.startsWith('/admin') }).then((data) => {
+  // Anything that writes (POST) or is admin always works on the latest copy, so a save on one
+  // serverless instance can't overwrite a newer change made on another.
+  db.ready({ fresh: req.method !== 'GET' || req.path.startsWith('/admin') }).then((data) => {
     res.locals.site = data.settings;
     res.locals.areas = data.areas;
     res.locals.navPages = data.pages.filter((p) => p.published);
