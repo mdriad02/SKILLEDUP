@@ -43,6 +43,17 @@
       <a href="#enquire-box">Enquire</a>
     </nav>
 
+    <% if (course.image) { %>
+    <figure class="course-cover">
+      <img src="<%= course.image %>" alt="<%= course.title %>" width="1200" height="560">
+    </figure>
+    <% } else { %>
+    <figure class="course-cover course-cover-blank area-<%= course.area %>" aria-hidden="true">
+      <%- icon(area.icon || 'book', 'course-cover-ic') %>
+      <figcaption><span class="chip chip-glass"><%= course.code %></span><strong><%= area.name %></strong></figcaption>
+    </figure>
+    <% } %>
+
     <section id="overview" class="block">
       <span class="eyebrow">Overview</span>
       <h2>About this course</h2>

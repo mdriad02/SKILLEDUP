@@ -819,3 +819,19 @@ a.qcard:hover { transform: translateY(-4px); color: var(--ink); border-color: va
   .apply-step legend { font-size: 1.4rem; }
   .apply-nav .apply-progress { display: none; }
 }
+
+/* ---------- Course cover (above the overview) ---------- */
+.course-cover { margin: 0 0 40px; border-radius: var(--r-lg); overflow: hidden; aspect-ratio: 15 / 7; background: var(--bg-soft); box-shadow: var(--shadow); }
+.course-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.course-cover-blank { position: relative; display: flex; align-items: flex-end; aspect-ratio: 15 / 5; padding: 24px 28px;
+  background-color: var(--c, var(--blue));
+  background-image: radial-gradient(circle at 85% 15%, rgba(255,255,255,.3), transparent 45%), linear-gradient(140deg, color-mix(in srgb, var(--c, var(--blue)) 75%, #000) 0%, var(--c, var(--blue)) 100%); }
+.course-cover-ic { position: absolute; right: 28px; top: 50%; transform: translateY(-50%); width: 140px; height: 140px; color: rgba(255,255,255,.22); stroke-width: 1.1; }
+.course-cover-blank figcaption { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; color: #fff; }
+.course-cover-blank strong { font: 600 1.3rem/1.2 var(--display); }
+@media (max-width: 720px) {
+  .course-cover { aspect-ratio: 4 / 3; margin-bottom: 28px; }
+  .course-cover-blank { aspect-ratio: 16 / 7; padding: 18px; }
+  .course-cover-ic { width: 90px; height: 90px; right: 16px; }
+  .course-cover-blank strong { font-size: 1.1rem; }
+}
