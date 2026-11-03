@@ -1,8 +1,10 @@
 const express = require('express');
+const crypto = require('crypto');
 const multer = require('multer');
 const db = require('../lib/db');
 const auth = require('../lib/auth');
 const uploads = require('../lib/uploads');
+const apps = require('../lib/applications');
 const remote = require('../lib/remote');
 
 const router = express.Router();
@@ -63,14 +65,36 @@ router.use((req, res, next) => {
   next();
 });
 
+// Badge count of new applications in the sidebar (signed-in staff only)
+router.use((req, res, next) => {
+  if (!req.user) return next();
+  apps.countNew().then((n) => { res.locals.newApps = n; next(); }, () => { res.locals.newApps = 0; next(); });
+});
+
 router.get('/login', (req, res) => {
   if (req.user) return res.redirect('/admin');
   res.render('admin/login', { title: 'Sign in', error: '' });
 });
 
+// Self-service recovery: set ADMIN_RESET_PASSWORD on the host and redeploy. The next sign-in attempt
+// resets the "admin" account to that password (must be changed on sign-in). Each distinct value applies
+// only once (a fingerprint is stored), so leaving the variable set can't keep resetting the account.
+function applyEnvReset() {
+  const value = process.env.ADMIN_RESET_PASSWORD;
+  if (!value || value.length < 8) return;
+  const fingerprint = crypto.createHash('sha256').update('skilledup-reset:' + value).digest('hex');
+  let admin = db.findBy('users', 'username', 'admin');
+  if (admin && admin.resetFingerprint === fingerprint) return;
+  const patch = { passwordHash: auth.hashPassword(value), mustChangePassword: true, resetFingerprint: fingerprint };
+  if (admin) db.update('users', admin.id, { ...patch, sessionVersion: (admin.sessionVersion || 0) + 1 });
+  else db.insert('users', { username: 'admin', name: 'Administrator', ...patch });
+  console.log('[auth] admin password reset from ADMIN_RESET_PASSWORD');
+}
+
 router.post('/login', (req, res) => {
   const ip = req.ip;
   if (auth.throttled(ip)) return res.status(429).render('admin/login', { title: 'Sign in', error: 'Too many attempts. Try again in 15 minutes.' });
+  applyEnvReset();
   const user = db.findBy('users', 'username', String(req.body.username || '').trim().toLowerCase());
   if (!user || !auth.verifyPassword(String(req.body.password || ''), user.passwordHash)) {
     auth.recordFailure(ip);
@@ -85,8 +109,9 @@ router.post('/login', (req, res) => {
 router.post('/logout', (req, res) => { auth.clear(res); res.redirect('/admin/login'); });
 
 // ---------- dashboard ----------
-router.get('/', (req, res) => {
+router.get('/', wrap(async (req, res) => {
   const data = db.load();
+  const applications = await apps.list().catch(() => []);
   res.render('admin/dashboard', {
     title: 'Dashboard',
     stats: {
@@ -95,10 +120,115 @@ router.get('/', (req, res) => {
       pages: data.pages.length,
       enquiries: data.enquiries.length,
       documents: data.documents.length,
+      applications: applications.length,
+      openApplications: applications.filter((a) => apps.OPEN.includes(a.status)).length,
     },
     recent: [...data.enquiries].reverse().slice(0, 6),
+    recentApps: applications.slice(0, 6),
   });
-});
+}));
+
+// ---------- applications ----------
+const appForm = require('../lib/application-form');
+const staffName = (req) => req.user.name || req.user.username;
+
+router.get('/applications', wrap(async (req, res) => {
+  let all;
+  try { all = await apps.list(); } catch (e) {
+    // Most likely the Supabase table hasn't been created yet: explain instead of erroring.
+    return res.render('admin/applications', { title: 'Applications', rows: [], counts: Object.fromEntries(apps.STATUSES.map((s) => [s, 0])),
+      total: 0, status: '', q: '', mine: false, statuses: apps.STATUSES, setupError: e.message });
+  }
+  const status = apps.STATUSES.includes(req.query.status) ? req.query.status : '';
+  const q = String(req.query.q || '').trim().toLowerCase();
+  const mine = req.query.mine === '1';
+  const counts = Object.fromEntries(apps.STATUSES.map((s) => [s, all.filter((a) => a.status === s).length]));
+  const rows = all.filter((a) => (!status || a.status === status)
+    && (!mine || a.assignedTo === staffName(req))
+    && (!q || `${a.reference} ${a.name} ${a.email} ${a.course}`.toLowerCase().includes(q)));
+  res.render('admin/applications', { title: 'Applications', rows, counts, total: all.length, status, q, mine, statuses: apps.STATUSES });
+}));
+
+router.get('/applications.csv', wrap(async (req, res) => {
+  const all = await apps.list();
+  const full = await Promise.all(all.map((a) => apps.get(a.id)));
+  const fields = appForm.SECTIONS.flatMap((s) => s.fields);
+  const esc = (v) => `"${String(Array.isArray(v) ? v.join('; ') : v ?? '').replace(/"/g, '""')}"`;
+  const head = ['reference', 'status', 'submitted', 'assigned_to', 'course', 'study_option', 'intake', ...fields.map((f) => f.name), 'documents'];
+  const lines = full.filter(Boolean).map((a) => [
+    a.reference, a.status, a.createdAt, a.assignedTo, a.course.label, a.course.option, a.course.intake,
+    ...fields.map((f) => (a.answers || {})[f.name]), (a.documents || []).length,
+  ].map(esc).join(','));
+  res.type('text/csv').attachment(`applications-${new Date().toISOString().slice(0, 10)}.csv`).send([head.join(','), ...lines].join('\n'));
+}));
+
+router.get('/applications/:id', wrap(async (req, res, next) => {
+  const a = await apps.get(req.params.id);
+  if (!a) return next();
+  const course = db.list('courses').find((c) => c.slug === a.course.slug);
+  res.render('admin/application', {
+    title: a.reference, a, statuses: apps.STATUSES, users: db.list('users'),
+    sections: appForm.sectionsFor(a.course), visible: appForm.visible, courseExists: !!course,
+  });
+}));
+
+router.post('/applications/:id/status', wrap(async (req, res, next) => {
+  const to = String(req.body.status || '');
+  if (!apps.STATUSES.includes(to)) return back(res, `/admin/applications/${req.params.id}`, 'Choose a valid status.');
+  const note = String(req.body.note || '').trim().slice(0, 2000);
+  const saved = await apps.update(req.params.id, (a) => {
+    if (a.status !== to || note) {
+      a.history = a.history || [];
+      a.history.push({ at: new Date().toISOString(), by: staffName(req), from: a.status, to, note });
+      a.status = to;
+    }
+    return a;
+  });
+  if (!saved) return next();
+  back(res, `/admin/applications/${req.params.id}`, `Status set to ${to}.`);
+}));
+
+router.post('/applications/:id/note', wrap(async (req, res, next) => {
+  const text = String(req.body.text || '').trim().slice(0, 4000);
+  if (!text) return back(res, `/admin/applications/${req.params.id}`, 'Write a note first.');
+  const saved = await apps.update(req.params.id, (a) => {
+    (a.notes = a.notes || []).push({ id: db.id(), at: new Date().toISOString(), by: staffName(req), text });
+    return a;
+  });
+  if (!saved) return next();
+  back(res, `/admin/applications/${req.params.id}#notes`, 'Note added.');
+}));
+
+router.post('/applications/:id/assign', wrap(async (req, res, next) => {
+  const names = db.list('users').map((u) => u.name || u.username);
+  const to = names.includes(req.body.assignedTo) ? req.body.assignedTo : '';
+  const saved = await apps.update(req.params.id, (a) => {
+    if ((a.assignedTo || '') !== to) {
+      (a.history = a.history || []).push({ at: new Date().toISOString(), by: staffName(req), to: a.status, note: to ? `Assigned to ${to}` : 'Unassigned' });
+      a.assignedTo = to;
+    }
+    return a;
+  });
+  if (!saved) return next();
+  back(res, `/admin/applications/${req.params.id}`, to ? `Assigned to ${to}.` : 'Unassigned.');
+}));
+
+router.get('/applications/:id/doc/:docId', wrap(async (req, res, next) => {
+  const a = await apps.get(req.params.id);
+  const doc = a && (a.documents || []).find((d) => d.id === req.params.docId);
+  if (!doc) return next();
+  const link = await apps.documentLink(doc);
+  if (link) return res.redirect(link);
+  const file = apps.localDocumentPath(doc);
+  if (!file) return next();
+  res.set('Cache-Control', 'private, no-store');
+  res.type(doc.type || 'application/octet-stream').sendFile(file);
+}));
+
+router.post('/applications/:id/delete', wrap(async (req, res) => {
+  await apps.remove(req.params.id);
+  back(res, '/admin/applications', 'Application deleted.');
+}));
 
 // ---------- courses ----------
 router.get('/courses', (req, res) => {

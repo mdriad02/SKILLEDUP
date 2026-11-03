@@ -134,7 +134,8 @@
         <% if (course.practicalLocation) { %><div><dt><%- icon('briefcase') %></dt><dd><small>Practical</small><span><%= course.practicalLocation %></span></dd></div><% } %>
         <% if (course.unitsSummary) { %><div><dt><%- icon('layers') %></dt><dd><small>Structure</small><span><%= course.unitsSummary %></span></dd></div><% } %>
       </dl>
-      <a class="btn btn-primary btn-block btn-lg" href="#enquire-box">Enquire now <%- icon('arrow') %></a>
+      <a class="btn btn-primary btn-block btn-lg" href="/apply?course=<%= course.slug %>">Apply now <%- icon('arrow') %></a>
+      <a class="btn btn-soft btn-block" href="#enquire-box"><%- icon('mail') %>Ask a question</a>
       <a class="btn btn-soft btn-block" href="tel:<%= tel %>"><%- icon('phone') %>Call <%= site.phone %></a>
     </div>
   </aside>

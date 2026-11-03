@@ -1,0 +1,32 @@
+<%- include('partials/head') %>
+<%- include('partials/header') %>
+<section class="phero phero-sm">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span class="sep">/</span><span>Application received</span></nav>
+    <h1>Application received</h1>
+    <p>Thank you for applying to <%= site.siteName %>.</p>
+  </div>
+</section>
+<section class="section-tight">
+  <div class="wrap">
+    <div class="card submitted">
+      <span class="submitted-ic"><%- icon('check') %></span>
+      <% if (reference) { %>
+        <p class="muted">Your reference number</p>
+        <p class="ref" id="ref"><%= reference %></p>
+        <p>Please keep this number — quote it whenever you contact us about your application.</p>
+      <% } %>
+      <h2>What happens next</h2>
+      <ol class="next-steps">
+        <li><strong>We review your application</strong> — usually within 2 business days.</li>
+        <li><strong>Pre-training review</strong> — we'll contact you to complete a short language, literacy, numeracy and digital skills check.</li>
+        <li><strong>Documents</strong> — if anything is missing, our admissions team will let you know.</li>
+        <li><strong>Offer &amp; enrolment</strong> — once accepted, we'll send your offer, fees and start details.</li>
+      </ol>
+      <p class="muted">Questions? Call <a href="tel:<%= site.phone.replace(/\s/g,'') %>"><%= site.phone %></a> or email <a href="mailto:admissions@skilledup.edu.au">admissions@skilledup.edu.au</a>.</p>
+      <p><a class="btn btn-primary" href="/courses">Back to courses</a></p>
+    </div>
+  </div>
+</section>
+<script>try { localStorage.removeItem('su-apply-draft-v1'); } catch (e) {}</script>
+<%- include('partials/footer') %>

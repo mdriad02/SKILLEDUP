@@ -1,0 +1,51 @@
+<%- include('_top') %>
+<%
+  const qs = (patch) => {
+    const p = Object.assign({ status, q, mine: mine ? '1' : '' }, patch);
+    const s = Object.entries(p).filter(([, v]) => v).map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join('&');
+    return '/admin/applications' + (s ? '?' + s : '');
+  };
+  const cls = (s) => 'st st-' + s.toLowerCase().replace(/\s+/g, '-');
+%>
+<div class="status-tabs">
+  <a class="<%= !status ? 'on' : '' %>" href="<%= qs({ status: '' }) %>">All <b><%= total %></b></a>
+  <% statuses.forEach(s => { %><a class="<%= status === s ? 'on' : '' %>" href="<%= qs({ status: s }) %>"><%= s %> <b><%= counts[s] %></b></a><% }) %>
+</div>
+<form class="bar" method="get" action="/admin/applications">
+  <% if (status) { %><input type="hidden" name="status" value="<%= status %>"><% } %>
+  <input class="search" type="search" name="q" value="<%= q %>" placeholder="Search reference, name, email or course…" aria-label="Search applications">
+  <label class="check"><input type="checkbox" name="mine" value="1" <%= mine ? 'checked' : '' %> onchange="this.form.submit()"> Assigned to me</label>
+  <div class="bar-r">
+    <button class="btn btn-ghost" type="submit"><%- icon('search') %>Search</button>
+    <a class="btn btn-ghost" href="/admin/applications.csv"><%- icon('download') %>Export CSV</a>
+    <a class="btn btn-ghost" href="/apply" target="_blank"><%- icon('external') %>Open form</a>
+  </div>
+</form>
+
+<% if (typeof setupError !== 'undefined' && setupError) { %>
+  <div class="panel warn-panel">
+    <h2>Application storage isn't set up yet</h2>
+    <p>Run sections 4 and 5 of <code>supabase/setup.sql</code> in your Supabase project (SQL Editor → New query → Run), then reload this page.</p>
+    <p class="hint">Details: <%= setupError %></p>
+  </div>
+<% } else if (!rows.length) { %>
+  <div class="panel empty-s"><%= total ? 'No applications match these filters.' : 'No applications yet. When a student submits the "Apply" form on the website, it appears here.' %></div>
+<% } else { %>
+<div class="panel p0">
+  <table class="table">
+    <thead><tr><th>Applicant</th><th>Course</th><th>Submitted</th><th>Assigned</th><th>Status</th></tr></thead>
+    <tbody>
+      <% rows.forEach(a => { %>
+      <tr class="<%= a.status === 'New' ? 'row-new' : '' %>">
+        <td><a class="strong" href="/admin/applications/<%= a.id %>"><%= a.name %></a><br><small class="muted"><%= a.reference %> · <%= a.email %></small></td>
+        <td><%= a.course %></td>
+        <td><%= new Date(a.createdAt).toLocaleString('en-AU', { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' }) %></td>
+        <td><%= a.assignedTo || '—' %></td>
+        <td><span class="<%= cls(a.status) %>"><%= a.status %></span></td>
+      </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>
+<% } %>
+<%- include('_bottom') %>

@@ -18,6 +18,7 @@
 <%
   const nav = [
     ['/admin', 'grid', 'Dashboard'],
+    ['/admin/applications', 'briefcase', 'Applications'],
     ['/admin/courses', 'book', 'Courses'],
     ['/admin/areas', 'layers', 'Course areas'],
     ['/admin/pages', 'file', 'Pages'],
@@ -36,7 +37,7 @@
   <nav>
     <% nav.forEach(([href, ic, label]) => { %>
       <a href="<%= href %>" class="<%= isActive(href) ? 'on' : '' %>"><%- icon(ic) %><span><%= label %></span>
-        <% if (label === 'Enquiries' && unread) { %><b class="count"><%= unread %></b><% } %></a>
+        <% if (label === 'Enquiries' && unread) { %><b class="count"><%= unread %></b><% } %><% if (label === 'Applications' && typeof newApps !== 'undefined' && newApps) { %><b class="count"><%= newApps %></b><% } %></a>
     <% }) %>
   </nav>
   <div class="side-foot">

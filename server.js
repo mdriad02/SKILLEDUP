@@ -45,7 +45,9 @@ app.get('/healthz', async (req, res) => {
   try {
     if (process.env.VERCEL && !remote.ENABLED) throw new Error('SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY must be set in Vercel (then redeploy).');
     const data = await db.ready({ fresh: true });
-    res.json({ ok: true, ...report, courses: data.courses.length });
+    let applications = 'ready';
+    try { await require('./lib/applications').countNew(); await require('./lib/applications').list(); } catch (e) { applications = 'not set up: ' + e.message; }
+    res.json({ ok: true, ...report, courses: data.courses.length, applications });
   } catch (err) {
     res.status(500).json({ ok: false, ...report, error: err.message });
   }
@@ -71,6 +73,7 @@ app.use((req, res, next) => {
   }, next);
 });
 
+app.use('/', require('./routes/apply'));
 app.use('/', require('./routes/site'));
 app.use('/admin', require('./routes/admin'));
 

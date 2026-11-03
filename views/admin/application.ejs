@@ -1,0 +1,142 @@
+<%- include('_top') %>
+<%
+  const ans = a.answers || {};
+  const fmt = (v) => Array.isArray(v) ? v.join(', ') : v;
+  const when = (d) => new Date(d).toLocaleString('en-AU', { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' });
+  const cls = (s) => 'st st-' + s.toLowerCase().replace(/\s+/g, '-');
+  const first = ans.givenName || a.applicantName;
+  const mail = (subject, body) => `mailto:${encodeURIComponent(ans.email || '')}?subject=${encodeURIComponent(subject + ' [' + a.reference + ']')}&body=${encodeURIComponent(body)}`;
+  const sig = `\n\nKind regards,\n${user.name || 'Admissions'}\n${site.siteName}\n${site.phone}`;
+  const templates = [
+    ['Acknowledge', 'Your application to Skilled Up', `Hi ${first},\n\nThank you for applying for ${a.course.label}. Your reference number is ${a.reference}.\n\nWe're reviewing your application and will contact you shortly to arrange your pre-training review (a short language, literacy, numeracy and digital skills check).${sig}`],
+    ['Request documents', 'Documents needed for your application', `Hi ${first},\n\nThanks for your application for ${a.course.label} (ref ${a.reference}). To continue, please send us:\n\n- \n- \n\nYou can reply to this email with the documents attached.${sig}`],
+    ['Offer / next steps', 'Your offer from Skilled Up', `Hi ${first},\n\nGreat news — we're pleased to offer you a place in ${a.course.label}${a.course.intake ? ' starting ' + a.course.intake : ''}.\n\nPlease find your offer, fees and next steps attached. Reply to this email or call us if you have any questions.${sig}`],
+  ];
+%>
+<div class="bar sticky no-print">
+  <a class="btn btn-ghost" href="/admin/applications">← All applications</a>
+  <div class="bar-r">
+    <button class="btn btn-ghost" type="button" onclick="window.print()"><%- icon('file') %>Print / save PDF</button>
+  </div>
+</div>
+
+<div class="app-head panel">
+  <div>
+    <span class="<%= cls(a.status) %>"><%= a.status %></span>
+    <h2><%= a.applicantName %></h2>
+    <p class="muted"><strong><%= a.reference %></strong> · submitted <%= when(a.createdAt) %><% if (a.assignedTo) { %> · assigned to <strong><%= a.assignedTo %></strong><% } %></p>
+  </div>
+  <div class="app-course">
+    <small>Course</small>
+    <strong><%= a.course.label %></strong>
+    <span><%= [a.course.audience === 'international' ? 'International' : 'Domestic', a.course.option, a.course.intake && ('Start: ' + a.course.intake)].filter(Boolean).join(' · ') %></span>
+    <% if (!courseExists) { %><small class="warn-s">This course is no longer published.</small><% } %>
+  </div>
+</div>
+
+<div class="app-grid">
+  <div class="app-main">
+    <section class="panel">
+      <h2>Contact</h2>
+      <dl class="kv">
+        <div><dt>Email</dt><dd><a href="mailto:<%= ans.email %>"><%= ans.email %></a></dd></div>
+        <div><dt>Mobile</dt><dd><a href="tel:<%= String(ans.mobile || '').replace(/\s/g,'') %>"><%= ans.mobile %></a></dd></div>
+        <div><dt>Address</dt><dd><%= [ans.street, ans.suburb, ans.state, ans.postcode].filter(Boolean).join(', ') %></dd></div>
+      </dl>
+    </section>
+
+    <% sections.forEach(s => { %>
+    <section class="panel">
+      <h2><%= s.title %></h2>
+      <dl class="kv">
+        <% s.fields.forEach(f => {
+             if (!visible(f, ans)) return;
+             const v = fmt(ans[f.name]);
+             if (!v && !f.required) return; %>
+        <div class="<%= f.type === 'textarea' ? 'kv-wide' : '' %>"><dt><%= f.label %></dt><dd><%= v || '—' %></dd></div>
+        <% }) %>
+      </dl>
+    </section>
+    <% }) %>
+
+    <section class="panel">
+      <h2>Declaration</h2>
+      <ul class="ack-list"><% (a.acknowledgements || []).forEach(t => { %><li><%- icon('check') %><%= t %></li><% }) %></ul>
+      <dl class="kv">
+        <div><dt>Signed by</dt><dd><%= a.signature && a.signature.name %></dd></div>
+        <div><dt>Signed at</dt><dd><%= a.signature && when(a.signature.signedAt) %></dd></div>
+      </dl>
+      <% if (a.signature && a.signature.image) { %><img class="sig-img" src="<%= a.signature.image %>" alt="Applicant's drawn signature"><% } %>
+    </section>
+  </div>
+
+  <aside class="app-side no-print-side">
+    <section class="panel no-print">
+      <h2>Status</h2>
+      <form method="post" action="/admin/applications/<%= a.id %>/status" class="f">
+        <select name="status"><% statuses.forEach(s => { %><option <%= s === a.status ? 'selected' : '' %>><%= s %></option><% }) %></select>
+        <textarea name="note" rows="2" placeholder="Optional note for the history (e.g. LLN completed, offer emailed)"></textarea>
+        <button class="btn btn-primary" type="submit">Update status</button>
+      </form>
+    </section>
+
+    <section class="panel no-print">
+      <h2>Assigned to</h2>
+      <form method="post" action="/admin/applications/<%= a.id %>/assign" class="f row-inline">
+        <select name="assignedTo" onchange="this.form.submit()">
+          <option value="">Unassigned</option>
+          <% users.forEach(u => { const n = u.name || u.username; %><option <%= a.assignedTo === n ? 'selected' : '' %>><%= n %></option><% }) %>
+        </select>
+      </form>
+    </section>
+
+    <section class="panel no-print">
+      <h2>Email applicant</h2>
+      <p class="hint">Opens your email app with a ready-made message.</p>
+      <div class="tpl-list"><% templates.forEach(([label, subject, body]) => { %><a class="btn btn-ghost btn-sm" href="<%= mail(subject, body) %>"><%- icon('mail') %><%= label %></a><% }) %></div>
+    </section>
+
+    <section class="panel">
+      <h2>Documents <small class="muted">(<%= (a.documents || []).length %>)</small></h2>
+      <% if (!(a.documents || []).length) { %>
+        <p class="hint">No documents uploaded. Use “Request documents” above if you need any.</p>
+      <% } else { %>
+      <ul class="doc-list">
+        <% a.documents.forEach(d => { %>
+        <li><a href="/admin/applications/<%= a.id %>/doc/<%= d.id %>" target="_blank" rel="noopener"><%- icon('file') %><span><strong><%= d.label %></strong><small><%= d.name %> · <%= (d.size / 1048576).toFixed(1) %> MB</small></span><%- icon('external') %></a></li>
+        <% }) %>
+      </ul>
+      <p class="hint">Links open for 5 minutes and are only available to signed-in staff.</p>
+      <% } %>
+    </section>
+
+    <section class="panel" id="notes">
+      <h2>Internal notes</h2>
+      <form method="post" action="/admin/applications/<%= a.id %>/note" class="f no-print">
+        <textarea name="text" rows="3" placeholder="Add a note for the team (not visible to the applicant)"></textarea>
+        <button class="btn btn-ghost btn-sm" type="submit"><%- icon('plus') %>Add note</button>
+      </form>
+      <ul class="notes">
+        <% [...(a.notes || [])].reverse().forEach(n => { %>
+        <li><p><%= n.text %></p><small><%= n.by %> · <%= when(n.at) %></small></li>
+        <% }) %>
+      </ul>
+    </section>
+
+    <section class="panel">
+      <h2>History</h2>
+      <ol class="timeline">
+        <% [...(a.history || [])].reverse().forEach(h => { %>
+        <li><strong><%= h.from && h.from !== h.to ? h.from + ' → ' + h.to : h.to %></strong><% if (h.note) { %><p><%= h.note %></p><% } %><small><%= h.by %> · <%= when(h.at) %></small></li>
+        <% }) %>
+      </ol>
+    </section>
+
+    <section class="panel no-print">
+      <form method="post" action="/admin/applications/<%= a.id %>/delete" data-confirm="Permanently delete application <%= a.reference %> and its documents? This cannot be undone.">
+        <button class="btn btn-ghost danger btn-sm" type="submit"><%- icon('trash') %>Delete application</button>
+      </form>
+    </section>
+  </aside>
+</div>
+<%- include('_bottom') %>

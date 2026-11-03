@@ -20,6 +20,7 @@ To set the first admin password yourself, start with `ADMIN_PASSWORD=... npm sta
 
 | Section | What it controls |
 |---|---|
+| **Applications** | Online applications from `/apply`. Filter by status (New → In review → Awaiting documents → Offer sent → Accepted → Enrolled, or Not proceeding / Withdrawn), search, assign to a staff member, add internal notes, open uploaded documents, email the applicant from templates, print or save as PDF, export to CSV, delete. Every status change is logged with who and when. |
 | **Courses** | Add, edit, duplicate, reorder, publish or unpublish courses. Fields include code, CRICOS, duration, fees, locations, study options/pricing, outcomes, careers, entry requirements, units of competency and a cover image. |
 | **Course areas** | The industry categories used on the homepage, in filters and in the footer. |
 | **Pages** | Rich-text pages (About, CEO message, fees, international info and so on). Choose whether each appears in the About or Student Info menu. |
@@ -36,7 +37,29 @@ To set the first admin password yourself, start with `ADMIN_PASSWORD=... npm sta
 - Pages that had no content to carry over (CEO message, Studying with SKUP, Audit Report, agents) are saved as **drafts** with placeholder text. Fill them in and publish them from **Pages**.
 - Student handbook, policy and form links currently point to the existing pages on skilledup.edu.au. Upload the actual PDFs in **Documents & links** to replace them.
 - No student reviews were copied. Add them in **Testimonials**, but only ones you have permission to use.
-- The logo is a text placeholder ("SU"). Upload the official logo in **Site settings**.
+- The official Skilled Up logo is built in (`public/img/`). Uploading a logo in **Site settings** replaces it.
+
+## Online applications
+
+Applicants choose a course at `/apply` (or click **Apply now** on any course page) and complete a step-by-step form based on Skilled Up's Student Application Form and enrolment information capture form:
+
+- Course and start date, then personal details, contact and address, citizenship and background, education/USI/employment, the pre-enrolment review, and documents and declaration.
+- International courses add passport, OSHC, English test and agent questions. Building & Construction courses add the Skills First declaration.
+- Documents (PDF, JPG, PNG or HEIC, up to 10 MB each) upload **directly to private storage** with one-time signed URLs, so they never pass through the web server. Staff open them through links that expire after 5 minutes.
+- Answers are saved as a draft on the applicant's device until they submit. ID numbers, signatures and files are never stored in the draft.
+- On submit, the applicant gets a reference number (`SU-YYYY-XXXXXX`) and a "what happens next" page. The application appears in **Admin → Applications** with a badge on the sidebar.
+
+**Supabase setup:** run sections 4 and 5 of [`supabase/setup.sql`](supabase/setup.sql). They create the `applications` table (RLS on, no public access) and the private `application-files` bucket. `/healthz` shows `"applications":"ready"` once this is done.
+
+## Forgot the admin password?
+
+`ADMIN_PASSWORD` is used **only once**, to create the first admin account. After the first sign-in you choose a new password, and the old one stops working. To reset:
+
+1. In Vercel, go to **Settings → Environment Variables** and add `ADMIN_RESET_PASSWORD` with a temporary password (at least 8 characters). Then **Redeploy**.
+2. Sign in as `admin` with that temporary password. You'll be asked to choose a new one.
+3. The reset works **once per value**. You can delete the variable afterwards. To reset again later, set a different value.
+
+Too many wrong attempts lock sign-in for 15 minutes from that connection.
 
 ## Deploying
 

@@ -1,0 +1,159 @@
+<%- include('partials/head') %>
+<%- include('partials/header') %>
+<%
+  const dom = courses.filter(c => c.audience === 'domestic');
+  const intl = courses.filter(c => c.audience === 'international');
+  const fieldId = (n) => 'f-' + n;
+  const showAttr = (f) => f.showIf ? `data-show-field="${f.showIf.field}" data-show-in='${JSON.stringify(f.showIf.in)}'` : '';
+  const steps = course ? ['Course', ...sections.map(s => s.title), 'Documents & sign'] : ['Course'];
+%>
+<section class="phero phero-sm">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span class="sep">/</span><span>Apply online</span></nav>
+    <h1><%= course ? 'Apply for ' + course.title : 'Apply online' %></h1>
+    <p><%= course ? course.code + (course.cricos ? ' · CRICOS ' + course.cricos : '') + ' · ' + (course.audience === 'international' ? 'International students' : 'Domestic students') : 'Choose your course to start your application. It takes about 15 minutes.' %></p>
+  </div>
+</section>
+
+<section class="section-tight apply-wrap">
+  <div class="wrap apply-layout">
+    <aside class="apply-steps" aria-label="Application steps">
+      <ol id="stepList">
+        <% steps.forEach((s, i) => { %><li data-step-link="<%= i %>" class="<%= i === 0 ? 'on' : '' %>"><span><%= i + 1 %></span><%= s %></li><% }) %>
+      </ol>
+      <div class="apply-help">
+        <strong>Need help?</strong>
+        <p>Call <a href="tel:<%= site.phone.replace(/\s/g,'') %>"><%= site.phone %></a> or email <a href="mailto:admissions@skilledup.edu.au">admissions@skilledup.edu.au</a>.</p>
+      </div>
+    </aside>
+
+    <form class="apply-form form" id="applyForm" method="post" action="/apply" novalidate data-token="<%= token %>">
+      <input type="hidden" name="token" value="<%= token %>">
+      <div class="hp" aria-hidden="true"><label>Website <input name="website" tabindex="-1" autocomplete="off"></label></div>
+      <div class="apply-alert" id="formAlert" role="alert" hidden></div>
+
+      <!-- Step: course -->
+      <fieldset class="apply-step" data-step="0">
+        <legend>Course &amp; start date</legend>
+        <label class="field"><span>Course <em>*</em></span>
+          <select name="course" id="courseSelect" required>
+            <option value="">Choose a course…</option>
+            <optgroup label="Domestic students"><% dom.forEach(c => { %><option value="<%= c.slug %>" <%= course && course.slug === c.slug ? 'selected' : '' %>><%= c.code %> <%= c.title %></option><% }) %></optgroup>
+            <optgroup label="International students (CRICOS)"><% intl.forEach(c => { %><option value="<%= c.slug %>" <%= course && course.slug === c.slug ? 'selected' : '' %>><%= c.code %> <%= c.title %></option><% }) %></optgroup>
+          </select>
+          <small class="err" data-err="course"></small>
+        </label>
+        <% if (course) { %>
+          <% if ((course.options || []).length) { %>
+          <div class="field"><span>How would you like to study? <%- course.options.length > 1 ? '<em>*</em>' : '' %></span>
+            <div class="choice-cards">
+              <% course.options.forEach((o, i) => { %>
+              <label class="choice-card"><input type="radio" name="studyOption" value="<%= o.name %>" <%= course.options.length === 1 || i === 0 ? 'checked' : '' %>>
+                <span><strong><%= o.name %></strong><small><%= [o.duration, o.delivery, o.total].filter(Boolean).join(' · ') %></small></span></label>
+              <% }) %>
+            </div>
+            <small class="err" data-err="studyOption"></small>
+          </div>
+          <% } %>
+          <label class="field"><span>Preferred start <em>*</em></span>
+            <select name="intake" required><% intakes.forEach(m => { %><option><%= m %></option><% }) %></select>
+            <small class="err" data-err="intake"></small>
+          </label>
+          <div class="apply-note"><%- icon('clock') %><span><strong>About 15 minutes.</strong> Your answers are kept on this device until you submit, apart from ID numbers and documents.</span></div>
+        <% } else { %>
+          <p class="muted">Pick a course and the rest of the application will appear.</p>
+        <% } %>
+      </fieldset>
+
+      <% sections.forEach((s, si) => { %>
+      <fieldset class="apply-step" data-step="<%= si + 1 %>" hidden>
+        <legend><%= s.title %></legend>
+        <% if (s.intro) { %><p class="muted"><%= s.intro %></p><% } %>
+        <div class="fgrid">
+        <% s.fields.forEach(f => { %>
+          <div class="fcell <%= f.half ? 'half' : '' %>" <%- showAttr(f) %>>
+          <% if (f.type === 'radio') { %>
+            <div class="field" role="radiogroup" aria-labelledby="<%= fieldId(f.name) %>-l"><span id="<%= fieldId(f.name) %>-l"><%= f.label %><%- f.required ? ' <em>*</em>' : '' %></span>
+              <div class="pills-input"><% f.options.forEach(o => { %><label><input type="radio" name="<%= f.name %>" value="<%= o %>"><span><%= o %></span></label><% }) %></div>
+          <% } else if (f.type === 'multi') { %>
+            <div class="field"><span><%= f.label %><%- f.required ? ' <em>*</em>' : '' %></span>
+              <div class="pills-input"><% f.options.forEach(o => { %><label><input type="checkbox" name="<%= f.name %>" value="<%= o %>"><span><%= o %></span></label><% }) %></div>
+          <% } else if (f.type === 'checkbox') { %>
+            <div class="field"><label class="tick"><input type="checkbox" name="<%= f.name %>"><span><%= f.label %><%- f.required ? ' <em>*</em>' : '' %></span></label>
+          <% } else { %>
+            <label class="field" for="<%= fieldId(f.name) %>"><span><%= f.label %><%- f.required ? ' <em>*</em>' : '' %></span>
+            <% if (f.type === 'select') { %>
+              <select id="<%= fieldId(f.name) %>" name="<%= f.name %>"><option value="">Select…</option><% f.options.forEach(o => { %><option><%= o %></option><% }) %></select>
+            <% } else if (f.type === 'textarea') { %>
+              <textarea id="<%= fieldId(f.name) %>" name="<%= f.name %>" rows="3"></textarea>
+            <% } else { %>
+              <input id="<%= fieldId(f.name) %>" name="<%= f.name %>" type="<%= f.type %>" <%= f.sensitive ? 'data-sensitive autocomplete=off' : '' %> <%= f.type === 'email' ? 'autocomplete=email' : '' %>>
+            <% } %>
+            <% if (f.hint) { %><small class="hint"><%= f.hint %></small><% } %>
+          <% } %>
+            <small class="err" data-err="<%= f.name %>"></small>
+          <%- f.type === 'radio' || f.type === 'multi' || f.type === 'checkbox' ? '</div>' : '</label>' %>
+          </div>
+        <% }) %>
+        </div>
+      </fieldset>
+      <% }) %>
+
+      <% if (course) { %>
+      <fieldset class="apply-step" data-step="<%= sections.length + 1 %>" hidden>
+        <legend>Documents &amp; declaration</legend>
+        <p class="muted">Upload what you have now — PDF, JPG, PNG or HEIC, up to 10 MB each. Our admissions team will ask for anything else they need.</p>
+        <div class="doc-uploads">
+          <% documents.forEach(d => { %>
+          <label class="doc-up" data-doc="<%= d.key %>">
+            <span class="doc-up-ic"><%- icon('file') %></span>
+            <span class="doc-up-txt"><strong><%= d.label %><%- d.recommended ? ' <small class="rec">Recommended</small>' : '' %></strong><small data-files>No file chosen</small></span>
+            <span class="btn btn-soft btn-sm">Choose</span>
+            <input type="file" accept=".pdf,.jpg,.jpeg,.png,.heic,.heif,.webp,application/pdf,image/*" multiple data-doc-input="<%= d.key %>" data-doc-label="<%= d.label %>">
+          </label>
+          <% }) %>
+        </div>
+        <small class="err" data-err="documents"></small>
+
+        <h3>Declaration</h3>
+        <details class="notice">
+          <summary>Student enrolment privacy notice</summary>
+          <div class="prose">
+            <p>Skilled Up is required to provide the Victorian Department of Jobs, Skills, Industry and Regions with student and training activity data, including personal information collected in this application and identifiers such as your Victorian Student Number (VSN) and Unique Student Identifier (USI), in line with the Victorian VET Student Statistical Collection Guidelines.</p>
+            <p>The Department uses this data for VET purposes including administration, monitoring and planning, and may disclose it where lawful to contractors, government agencies (including the Commonwealth and NCVER) and other VET-related organisations. You may be contacted to take part in an NCVER or Department-endorsed survey, and may opt out at that time.</p>
+            <p>If you do not provide your information, it may not be possible for you to enrol or to receive a government subsidy. You can ask to access or correct your information, or make a privacy complaint, by contacting the Skilled Up Privacy Officer on 03 8608 9901 or enrolments@skilledup.edu.au.</p>
+            <p>Skilled Up will not sell or give third parties access to your information except as described in this notice, unless you give written consent.</p>
+          </div>
+        </details>
+        <p class="muted">Please read the <a href="/student-info" target="_blank" rel="noopener">Student Handbook and policies</a> before continuing.</p>
+        <div class="acks">
+          <% acknowledgements.forEach((a, i) => { %>
+          <label class="tick"><input type="checkbox" name="acknowledgements" value="<%= i %>"><span><%= a %></span></label>
+          <% }) %>
+          <small class="err" data-err="acknowledgements"></small>
+        </div>
+
+        <div class="fgrid">
+          <div class="fcell half"><label class="field"><span>Type your full name to sign <em>*</em></span><input name="signatureName" autocomplete="name"><small class="err" data-err="signatureName"></small></label></div>
+          <div class="fcell half"><label class="field"><span>Date</span><input value="<%= new Date().toLocaleDateString('en-AU') %>" disabled></label></div>
+        </div>
+        <div class="field">
+          <span>Signature <small class="muted">(optional — draw with your finger or mouse)</small></span>
+          <div class="sig-pad"><canvas id="sigPad" width="600" height="180" aria-label="Signature pad"></canvas><button type="button" class="btn btn-soft btn-sm" id="sigClear">Clear</button></div>
+        </div>
+      </fieldset>
+      <% } %>
+
+      <div class="apply-nav">
+        <button type="button" class="btn btn-soft" id="prevBtn" hidden><%- icon('arrow', 'flip') %>Back</button>
+        <span class="apply-progress" id="progressText"></span>
+        <% if (course) { %>
+        <button type="button" class="btn btn-primary" id="nextBtn">Continue <%- icon('arrow') %></button>
+        <button type="submit" class="btn btn-primary" id="submitBtn" hidden>Submit application <%- icon('check') %></button>
+        <% } %>
+      </div>
+    </form>
+  </div>
+</section>
+<script src="<%= asset('/js/apply.js') %>" defer></script>
+<%- include('partials/footer') %>

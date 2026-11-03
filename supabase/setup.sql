@@ -22,3 +22,28 @@ on conflict (id) do update set public = true, file_size_limit = 5242880;
 
 -- 3. Make the new table visible to the API straight away.
 notify pgrst, 'reload schema';
+
+-- 4. Student applications (added Nov 2026). Personal data, so kept out of site_content.
+create table if not exists public.applications (
+  id uuid primary key default gen_random_uuid(),
+  reference text not null unique,
+  status text not null default 'New',
+  name text,
+  email text,
+  course text,
+  assigned_to text,
+  data jsonb not null,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+create index if not exists applications_status_created_idx on public.applications (status, created_at desc);
+alter table public.applications enable row level security;
+revoke all on table public.applications from anon, authenticated;
+
+-- 5. PRIVATE bucket for application documents (ID, visas, transcripts). Never public:
+-- applicants upload with one-time signed URLs; staff open files via 5-minute signed links.
+insert into storage.buckets (id, name, public, file_size_limit)
+values ('application-files', 'application-files', false, 10485760)
+on conflict (id) do update set public = false, file_size_limit = 10485760;
+
+notify pgrst, 'reload schema';
